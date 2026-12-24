@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register – Hospital Management System</title>
+  <link rel="stylesheet" href="/static/css/main.css">
+</head>
+<body class="auth-page">
+
+  <div class="auth-card auth-card--wide">
+    <div class="auth-logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 12h4l2-6 4 12 2-6h6"/>
+        <rect x="3" y="4" width="18" height="16" rx="2" fill="none"/>
+      </svg>
+      <span>MediCare HMS</span>
+    </div>
+    <p class="auth-subtitle">Create your account</p>
+
+    <!--
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+    -->
+
+    <form method="POST" action="/register/" novalidate>
+      <!-- {% csrf_token %} -->
+
+      <!-- Role selector -->
+      <div class="form-group">
+        <label class="form-label" for="role">
+          Register as <span class="required">*</span>
+        </label>
+        <select id="role" name="role" class="form-select" required
+                onchange="togglePatientFields()">
+          <option value="" disabled selected>Select account type…</option>
+          <optgroup label="Patient">
+            <option value="patient">Patient</option>
+          </optgroup>
+          <optgroup label="Clinical Staff">
+            <option value="doctor">Doctor</option>
+            <option value="nurse">Nurse</option>
+            <option value="pharmacist">Pharmacist</option>
+            <option value="lab_tech">Laboratory Technician</option>
+          </optgroup>
+          <optgroup label="Non-Clinical Staff">
+            <option value="receptionist">Receptionist</option>
+            <option value="accountant">Accountant / Billing</option>
+            <option value="ward_boy">Ward Boy</option>
+          </optgroup>
+          <optgroup label="Administration">
+            <option value="admin">Administrator</option>
+          </optgroup>
+        </select>
+        <p class="form-hint">
+          Staff roles are normally created by an Administrator.
+          For this demo you can register any role.
+        </p>
+      </div>
+
+      <!-- Common fields (all roles) -->
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="first_name">
+            First Name <span class="required">*</span>
+          </label>
+          <input type="text" id="first_name" name="first_name" class="form-control"
+                 placeholder="John" autocomplete="given-name" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="last_name">
+            Last Name <span class="required">*</span>
+          </label>
+          <input type="text" id="last_name" name="last_name" class="form-control"
+                 placeholder="Doe" autocomplete="family-name" required>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="email">
+            Email <span class="required">*</span>
+          </label>
+          <input type="email" id="email" name="email" class="form-control"
+                 placeholder="you@email.com" autocomplete="email" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="phone">
+            Phone <span class="required">*</span>
+          </label>
+          <input type="tel" id="phone" name="phone" class="form-control"
+                 placeholder="9876543210" autocomplete="tel"
+                 pattern="[0-9]{10}" title="10-digit phone number" required>
+        </div>
+      </div>
+
+      <!-- Patient-only fields (hidden for staff) -->
+      <div class="patient-only hidden">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="dob">
+              Date of Birth <span class="required">*</span>
+            </label>
+            <input type="date" id="dob" name="date_of_birth" class="form-control"
+                   max="2099-12-31">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="gender">
+              Gender <span class="required">*</span>
+            </label>
+            <select id="gender" name="gender" class="form-select">
+              <option value="" disabled selected>Select…</option>
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="address">Address</label>
+          <textarea id="address" name="address" class="form-textarea"
+                    placeholder="Street, City, State, PIN"></textarea>
+        </div>
+      </div>
+
+      <!-- Password -->
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="password">
+            Password <span class="required">*</span>
+          </label>
+          <div class="password-wrap">
+            <input type="password" id="password" name="password" class="form-control"
+                   placeholder="Min. 8 characters" minlength="8"
+                   autocomplete="new-password" required>
+            <button type="button" class="password-toggle" aria-label="Show password"
+                    onclick="togglePassword('password', this)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                   stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+          <p class="form-hint">At least 8 characters</p>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="password_confirm">
+            Confirm Password <span class="required">*</span>
+          </label>
+          <div class="password-wrap">
+            <input type="password" id="password_confirm" name="password_confirm"
+                   class="form-control" placeholder="Re-enter password"
+                   autocomplete="new-password" required>
+            <button type="button" class="password-toggle" aria-label="Show password"
+                    onclick="togglePassword('password_confirm', this)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                   stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="flex gap-sm" style="align-items:flex-start; font-size:0.85rem; cursor:pointer;">
+          <input type="checkbox" name="terms" value="1" required style="margin-top:3px;">
+          <span>I agree to the <a href="/terms/">Terms of Service</a> and
+                <a href="/privacy/">Privacy Policy</a>.</span>
+        </label>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-lg btn-block">
+        Create Account
+      </button>
+    </form>
+
+    <div class="auth-footer">
+      Already have an account? <a href="/login/">Sign in</a>
+    </div>
+  </div>
+
+  <script>
+    function togglePassword(inputId, btn) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      input.type = input.type === 'password' ? 'text' : 'password';
+      btn.setAttribute('aria-label',
+        input.type === 'password' ? 'Show password' : 'Hide password');
+    }
+
+    // Show patient-only fields when role = patient
+    function togglePatientFields() {
+      const role = document.getElementById('role').value;
+      const show = role === 'patient';
+
+      document.querySelectorAll('.patient-only').forEach(el => {
+        el.classList.toggle('hidden', !show);
+        // disable inputs when hidden so they don't submit
+        el.querySelectorAll('input, select, textarea').forEach(inp => {
+          inp.disabled = !show;
+          if (show) {
+            // restore required attributes on patient-only fields
+            if (inp.id === 'dob' || inp.id === 'gender') inp.required = true;
+          }
+        });
+      });
+    }
+
+    // Initial state on page load (in case of form re-render)
+    document.addEventListener('DOMContentLoaded', togglePatientFields);
+
+    // Confirm password match before submit
+    document.querySelector('form').addEventListener('submit', function (e) {
+      const p1 = document.getElementById('password').value;
+      const p2 = document.getElementById('password_confirm').value;
+      if (p1 !== p2) {
+        e.preventDefault();
+        alert('Passwords do not match.');
+        document.getElementById('password_confirm').focus();
+      }
+    });
+  </script>
+</body>
+</html>
