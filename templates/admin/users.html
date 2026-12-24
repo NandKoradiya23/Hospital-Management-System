@@ -4,34 +4,121 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Users – MediCare HMS</title>
-  <link rel="stylesheet" href="/static/css/main.css">
-  <link rel="stylesheet" href="/static/css/dashboard.css">
+  <link rel="stylesheet" href="../../static/css/main.css">
+  <link rel="stylesheet" href="../../static/css/dashboard.css">
   <style>
     /* ============================================================
-       Inline fallbacks — work even if dashboard.css isn't loaded
+       App Layout & Sidebar
        ============================================================ */
-
-    /* ---------- App layout fallback ---------- */
     .app-layout {
       display: grid;
-      grid-template-columns: 250px 1fr;
+      grid-template-columns: var(--sidebar-width, 250px) 1fr;
       min-height: 100vh;
     }
+
+    .sidebar {
+      background: var(--sidebar-bg, #0f172a);
+      color: var(--sidebar-text, #cbd5e1);
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .sidebar-brand {
+      height: var(--topbar-height, 64px);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 20px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #ffffff;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      flex-shrink: 0;
+    }
+
+    .sidebar-nav {
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .sidebar-section-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #64748b;
+      padding: 12px 12px 6px;
+    }
+
+    .sidebar-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm, 6px);
+      color: var(--sidebar-text, #cbd5e1);
+      font-size: 0.9rem;
+      font-weight: 500;
+      text-decoration: none;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .sidebar-link:hover {
+      background: var(--sidebar-hover, #1e293b);
+      color: #ffffff;
+      text-decoration: none;
+    }
+
+    .sidebar-link.active {
+      background: var(--sidebar-active, #0d9488);
+      color: #ffffff;
+    }
+
+    .sidebar-footer {
+      padding: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* ---------- Main area & Topbar ---------- */
     .main-area {
       display: flex;
       flex-direction: column;
       min-width: 0;
     }
+
     .topbar {
-      height: 64px;
+      height: var(--topbar-height, 64px);
       display: flex;
       align-items: center;
       justify-content: space-between;
       padding: 0 24px;
       background: #fff;
       border-bottom: 1px solid #e2e8f0;
+      position: sticky;
+      top: 0;
+      z-index: 10;
     }
-    .topbar-title { font-size: 1.15rem; font-weight: 600; }
+
+    .topbar-title {
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: #1e293b;
+    }
+
+    .topbar-user {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.88rem;
+      color: #475569;
+    }
 
     /* ---------- Page content ---------- */
     .page-content { padding: 24px; flex: 1; }
@@ -70,22 +157,6 @@
       min-width: 0;
     }
 
-    .stat-icon {
-      width: 46px;
-      height: 46px;
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.25rem;
-      flex-shrink: 0;
-    }
-    .stat-icon.blue   { background: #dbeafe; }
-    .stat-icon.green  { background: #dcfce7; }
-    .stat-icon.orange { background: #fef3c7; }
-    .stat-icon.teal   { background: #ccfbf1; }
-    .stat-icon.red    { background: #fee2e2; }
-
     .stat-value {
       font-size: 1.45rem;
       font-weight: 700;
@@ -98,9 +169,9 @@
       margin-top: 3px;
     }
 
-    /* Stack only on small screens */
     @media (max-width: 900px) {
       .app-layout { grid-template-columns: 1fr; }
+      .sidebar { height: auto; position: static; }
       .stat-grid,
       .stat-grid.inline { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
     }
@@ -171,7 +242,7 @@
     }
     .table tbody tr:hover { background: #f8fafc; }
 
-    /* ---------- Action buttons (Edit / Disable / Enable) ---------- */
+    /* ---------- Action buttons ---------- */
     .table .btn-ghost {
       padding: 5px 10px;
       font-size: 0.78rem;
@@ -188,18 +259,62 @@
     }
 
     /* ---------- Filter toolbar ---------- */
-    .toolbar { padding-bottom: 14px; }
-    .toolbar .form-control,
+    .toolbar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 14px;
+    }
+    .toolbar .form-control { flex: 1; min-width: 220px; font-size: 0.88rem; }
     .toolbar .form-select { font-size: 0.88rem; }
   </style>
 </head>
 <body data-role="admin" data-page="users">
   <div class="app-layout">
-    <div id="sidebar"></div>
-    <div class="main-area">
-      <div id="topbar"></div>
-      <div class="page-content">
 
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M12 2v20M2 12h20" />
+        </svg>
+        <span>MediCare HMS</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="sidebar-section-label">Main</div>
+        <a href="dashboard.html" class="sidebar-link">Dashboard</a>
+        <a href="users.html" class="sidebar-link active">Users</a>
+        <a href="roles.html" class="sidebar-link">Roles & Permissions</a>
+
+        <div class="sidebar-section-label">Hospital</div>
+        <a href="departments.html" class="sidebar-link">Departments</a>
+        <a href="wards.html" class="sidebar-link">Wards & Beds</a>
+        <a href="appointments.html" class="sidebar-link">Appointments</a>
+        <a href="patients.html" class="sidebar-link">Patients</a>
+
+        <div class="sidebar-section-label">System</div>
+        <a href="reports.html" class="sidebar-link">Reports</a>
+        <a href="settings.html" class="sidebar-link">Settings</a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="../login.html" class="sidebar-link">Sign Out</a>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <!-- Topbar -->
+      <header class="topbar">
+        <div class="topbar-title">Administrator Panel</div>
+        <div class="topbar-user">
+          <span>Aarav Mehta</span>
+          <span class="badge badge-danger">Admin</span>
+        </div>
+      </header>
+
+      <div class="page-content">
         <div class="page-header">
           <div>
             <h2>Users</h2>
@@ -210,19 +325,15 @@
 
         <div class="stat-grid inline">
           <div class="stat-card">
-           
             <div><div class="stat-value">48</div><div class="stat-label">Total Users</div></div>
           </div>
           <div class="stat-card">
-           
             <div><div class="stat-value">46</div><div class="stat-label">Active</div></div>
           </div>
           <div class="stat-card">
-            
             <div><div class="stat-value">2</div><div class="stat-label">Suspended</div></div>
           </div>
           <div class="stat-card">
-           
             <div><div class="stat-value">12</div><div class="stat-label">Doctors</div></div>
           </div>
         </div>
@@ -364,7 +475,6 @@
             </table>
           </div>
         </div>
-
       </div>
     </div>
   </div>
@@ -442,7 +552,6 @@
     </div>
   </div>
 
-  <script src="/static/js/layout.js"></script>
   <script>
     function openModal() { document.getElementById('userModal').classList.remove('hidden'); }
     function closeModal() { document.getElementById('userModal').classList.add('hidden'); }
