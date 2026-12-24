@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Receptionist Dashboard – Hospital Management System</title>
+  <link rel="stylesheet" href="../../static/css/main.css" />
+  <style>
+    .app-shell { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: var(--sidebar-width); background: var(--sidebar-bg); color: var(--sidebar-text);
+      display: flex; flex-direction: column; position: fixed; inset: 0 auto 0 0; z-index: 20;
+    }
+    .sidebar-brand {
+      height: var(--topbar-height); display: flex; align-items: center; gap: 10px; padding: 0 var(--space-lg);
+      font-weight: 700; font-size: 1.05rem; color: var(--sidebar-text-active);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .sidebar-nav { padding: var(--space-md); display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .sidebar-link {
+      display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: var(--radius-sm);
+      color: var(--sidebar-text); font-size: 0.9rem; font-weight: 500;
+    }
+    .sidebar-link:hover { background: var(--sidebar-hover); color: var(--sidebar-text-active); text-decoration: none; }
+    .sidebar-link.active { background: var(--sidebar-active); color: var(--sidebar-text-active); }
+    .sidebar-footer { padding: var(--space-md); border-top: 1px solid rgba(255, 255, 255, 0.08); }
+    .main-area { margin-left: var(--sidebar-width); flex: 1; min-width: 0; }
+    .topbar {
+      height: var(--topbar-height); background: var(--color-surface); border-bottom: 1px solid var(--color-border);
+      display: flex; align-items: center; justify-content: space-between; padding: 0 var(--space-lg);
+      position: sticky; top: 0; z-index: 10;
+    }
+    .page-content { padding: var(--space-lg); max-width: 1280px; width: 100%; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-md); margin-bottom: var(--space-lg); }
+    .stat-card { padding: var(--space-lg); display: flex; flex-direction: column; gap: 6px; }
+    .stat-label { font-size: 0.82rem; font-weight: 500; color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .stat-value { font-size: 1.75rem; font-weight: 700; color: var(--color-text); }
+    .stat-meta { font-size: 0.8rem; color: var(--color-text-muted); }
+    .dashboard-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: var(--space-lg); }
+    @media (max-width: 960px) {
+      .dashboard-grid { grid-template-columns: 1fr; }
+      .sidebar { transform: translateX(-100%); }
+      .main-area { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar no-print">
+      <div class="sidebar-brand">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20" /></svg>
+        <span>HMS Front Desk</span>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="dashboard.html" class="sidebar-link active">Dashboard</a>
+        <a href="appointments.html" class="sidebar-link">Appointments</a>
+        <a href="patients.html" class="sidebar-link">Patients</a>
+      </nav>
+      <div class="sidebar-footer">
+        <a href="../login.html" class="sidebar-link">Sign Out</a>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar no-print">
+        <h3 style="margin: 0;">Receptionist Dashboard</h3>
+        <div class="flex gap-sm" style="align-items: center;">
+          <input type="text" class="form-control" style="padding: 6px 12px; width: 240px;" placeholder="Quick search patient..." />
+          <span class="badge badge-info">Front Desk</span>
+        </div>
+      </header>
+
+      <main class="page-content">
+        <!-- KPI Cards -->
+        <section class="stats-grid">
+          <div class="card stat-card">
+            <span class="stat-label">Today's Appointments</span>
+            <span class="stat-value">46</span>
+            <span class="stat-meta">14 remaining</span>
+          </div>
+          <div class="card stat-card">
+            <span class="stat-label">Checked In</span>
+            <span class="stat-value" style="color: var(--color-primary);">18</span>
+            <span class="stat-meta">Waiting / in consultation</span>
+          </div>
+          <div class="card stat-card">
+            <span class="stat-label">New Registrations</span>
+            <span class="stat-value">7</span>
+            <span class="stat-meta">Registered today</span>
+          </div>
+          <div class="card stat-card">
+            <span class="stat-label">Cancelled / No-Show</span>
+            <span class="stat-value" style="color: var(--color-danger);">3</span>
+            <span class="stat-meta">Available for rebooking</span>
+          </div>
+        </section>
+
+        <div class="dashboard-grid">
+          <!-- Check-In Queue -->
+          <section class="card">
+            <div class="card-header">
+              <h2 class="card-title">Upcoming Check-Ins</h2>
+              <a href="appointments.html" class="btn btn-outline btn-sm">View All</a>
+            </div>
+            <div class="table-wrap">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Patient</th>
+                    <th>Doctor</th>
+                    <th>Slot</th>
+                    <th>Status</th>
+                    <th class="text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Aarav Patel</strong><div class="text-muted" style="font-size: 0.78rem;">PT-2048</div></td>
+                    <td>Dr. Mehta</td>
+                    <td>10:30 AM</td>
+                    <td><span class="badge badge-warning">Scheduled</span></td>
+                    <td class="text-right"><button type="button" class="btn btn-primary btn-sm">Check In</button></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Priya Sharma</strong><div class="text-muted" style="font-size: 0.78rem;">PT-2051</div></td>
+                    <td>Dr. Desai</td>
+                    <td>11:00 AM</td>
+                    <td><span class="badge badge-info">Checked In</span></td>
+                    <td class="text-right"><button type="button" class="btn btn-outline btn-sm">Check Out</button></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Rohan Joshi</strong><div class="text-muted" style="font-size: 0.78rem;">PT-1988</div></td>
+                    <td>Dr. Shah</td>
+                    <td>09:45 AM</td>
+                    <td><span class="badge badge-success">Completed</span></td>
+                    <td class="text-right"><a href="appointments.html" class="btn btn-ghost btn-sm">Details</a></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Quick Register -->
+          <section class="card">
+            <div class="card-header">
+              <h2 class="card-title">Quick Register Patient</h2>
+              <a href="patients.html" class="btn btn-ghost btn-sm">Full Directory</a>
+            </div>
+            <form method="POST" action="#">
+              <div class="card-body">
+                <div class="form-group">
+                  <label class="form-label" for="r-name">Full Name <span class="required">*</span></label>
+                  <input id="r-name" type="text" class="form-control" placeholder="Patient full name" required />
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" for="r-age">Age</label>
+                    <input id="r-age" type="number" class="form-control" placeholder="e.g., 32" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="r-phone">Phone <span class="required">*</span></label>
+                    <input id="r-phone" type="tel" class="form-control" placeholder="+91 98765 43210" required />
+                  </div>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label class="form-label" for="r-dept">Department</label>
+                  <select id="r-dept" class="form-select">
+                    <option>General Medicine</option>
+                    <option>Cardiology</option>
+                    <option>Orthopedics</option>
+                    <option>Pediatrics</option>
+                  </select>
+                </div>
+              </div>
+              <div class="card-footer text-right">
+                <button type="submit" class="btn btn-primary btn-sm">Register Patient</button>
+              </div>
+            </form>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

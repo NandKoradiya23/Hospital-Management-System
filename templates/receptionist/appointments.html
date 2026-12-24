@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Appointments – Hospital Management System</title>
+  <link rel="stylesheet" href="../../static/css/main.css" />
+  <style>
+    .app-shell { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: var(--sidebar-width); background: var(--sidebar-bg); color: var(--sidebar-text);
+      display: flex; flex-direction: column; position: fixed; inset: 0 auto 0 0; z-index: 20;
+    }
+    .sidebar-brand {
+      height: var(--topbar-height); display: flex; align-items: center; gap: 10px; padding: 0 var(--space-lg);
+      font-weight: 700; font-size: 1.05rem; color: var(--sidebar-text-active);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .sidebar-nav { padding: var(--space-md); display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .sidebar-link {
+      display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: var(--radius-sm);
+      color: var(--sidebar-text); font-size: 0.9rem; font-weight: 500;
+    }
+    .sidebar-link:hover { background: var(--sidebar-hover); color: var(--sidebar-text-active); text-decoration: none; }
+    .sidebar-link.active { background: var(--sidebar-active); color: var(--sidebar-text-active); }
+    .sidebar-footer { padding: var(--space-md); border-top: 1px solid rgba(255, 255, 255, 0.08); }
+    .main-area { margin-left: var(--sidebar-width); flex: 1; min-width: 0; }
+    .topbar {
+      height: var(--topbar-height); background: var(--color-surface); border-bottom: 1px solid var(--color-border);
+      display: flex; align-items: center; justify-content: space-between; padding: 0 var(--space-lg);
+      position: sticky; top: 0; z-index: 10;
+    }
+    .page-content { padding: var(--space-lg); max-width: 1280px; width: 100%; }
+    .filter-bar { display: flex; flex-wrap: wrap; gap: var(--space-sm); align-items: center; }
+    .filter-bar .form-control { max-width: 240px; }
+    .filter-bar .form-select { max-width: 190px; }
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5);
+      align-items: center; justify-content: center; padding: var(--space-md); z-index: 50;
+    }
+    .modal-backdrop:target { display: flex; }
+    .modal-card { width: 100%; max-width: 560px; box-shadow: var(--shadow-lg); }
+    @media (max-width: 960px) {
+      .sidebar { transform: translateX(-100%); }
+      .main-area { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar no-print">
+      <div class="sidebar-brand">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20" /></svg>
+        <span>HMS Front Desk</span>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="dashboard.html" class="sidebar-link">Dashboard</a>
+        <a href="appointments.html" class="sidebar-link active">Appointments</a>
+        <a href="patients.html" class="sidebar-link">Patients</a>
+      </nav>
+      <div class="sidebar-footer">
+        <a href="../login.html" class="sidebar-link">Sign Out</a>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar no-print">
+        <h3 style="margin: 0;">Appointments Management</h3>
+        <a href="#bookApptModal" class="btn btn-primary btn-sm">+ Schedule Appointment</a>
+      </header>
+
+      <main class="page-content">
+        <!-- Filter Bar -->
+        <div class="card mb-md">
+          <div class="card-body">
+            <form method="GET" action="#" class="filter-bar">
+              <input type="text" class="form-control" placeholder="Search patient or Apt ID..." />
+              <input type="date" class="form-control" value="2026-12-24" />
+              <select class="form-select">
+                <option value="">All Doctors</option>
+                <option>Dr. Mehta (General)</option>
+                <option>Dr. Desai (Cardiology)</option>
+                <option>Dr. Shah (Orthopedics)</option>
+              </select>
+              <select class="form-select">
+                <option value="">All Statuses</option>
+                <option>Scheduled</option>
+                <option>Checked In</option>
+                <option>Completed</option>
+                <option>Cancelled</option>
+              </select>
+              <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
+              <a href="appointments.html" class="btn btn-ghost btn-sm">Reset</a>
+            </form>
+          </div>
+        </div>
+
+        <!-- Appointments Table -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">All Appointments (4)</h2>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Apt ID</th>
+                  <th>Patient</th>
+                  <th>Doctor / Department</th>
+                  <th>Date & Slot</th>
+                  <th>Status</th>
+                  <th class="text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="font-family: var(--font-mono); font-size: 0.82rem;">APT-4012</td>
+                  <td><strong>Aarav Patel</strong><div class="text-muted" style="font-size: 0.78rem;">PT-2048</div></td>
+                  <td>Dr. Mehta<div class="text-muted" style="font-size: 0.78rem;">General Medicine</div></td>
+                  <td>24 Dec 2026 · 10:30 AM</td>
+                  <td><span class="badge badge-warning">Scheduled</span></td>
+                  <td class="text-right">
+                    <div class="flex gap-sm" style="justify-content: flex-end;">
+                      <button type="button" class="btn btn-primary btn-sm">Check In</button>
+                      <a href="#bookApptModal" class="btn btn-outline btn-sm">Reschedule</a>
+                      <button type="button" class="btn btn-danger btn-sm">Cancel</button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="font-family: var(--font-mono); font-size: 0.82rem;">APT-4013</td>
+                  <td><strong>Priya Sharma</strong><div class="text-muted" style="font-size: 0.78rem;">PT-2051</div></td>
+                  <td>Dr. Desai<div class="text-muted" style="font-size: 0.78rem;">Cardiology</div></td>
+                  <td>24 Dec 2026 · 11:00 AM</td>
+                  <td><span class="badge badge-info">Checked In</span></td>
+                  <td class="text-right">
+                    <button type="button" class="btn btn-outline btn-sm">Check Out</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="font-family: var(--font-mono); font-size: 0.82rem;">APT-4009</td>
+                  <td><strong>Rohan Joshi</strong><div class="text-muted" style="font-size: 0.78rem;">PT-1988</div></td>
+                  <td>Dr. Shah<div class="text-muted" style="font-size: 0.78rem;">Orthopedics</div></td>
+                  <td>24 Dec 2026 · 09:45 AM</td>
+                  <td><span class="badge badge-success">Completed</span></td>
+                  <td class="text-right">
+                    <a href="patients.html" class="btn btn-ghost btn-sm">View Patient</a>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="font-family: var(--font-mono); font-size: 0.82rem;">APT-4007</td>
+                  <td><strong>Meera Nair</strong><div class="text-muted" style="font-size: 0.78rem;">PT-2019</div></td>
+                  <td>Dr. Mehta<div class="text-muted" style="font-size: 0.78rem;">General Medicine</div></td>
+                  <td>24 Dec 2026 · 09:15 AM</td>
+                  <td><span class="badge badge-danger">Cancelled</span></td>
+                  <td class="text-right">
+                    <a href="#bookApptModal" class="btn btn-outline btn-sm">Rebook</a>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Schedule / Reschedule Modal (pure CSS :target) -->
+  <div id="bookApptModal" class="modal-backdrop no-print">
+    <div class="card modal-card">
+      <div class="card-header">
+        <h3 class="card-title">Schedule Appointment</h3>
+        <a href="#" class="btn btn-ghost btn-sm">✕</a>
+      </div>
+      <form method="POST" action="#">
+        <div class="card-body">
+          <div class="form-group">
+            <label class="form-label" for="apt-patient">Patient <span class="required">*</span></label>
+            <input id="apt-patient" type="text" class="form-control" placeholder="Search by patient name or ID (e.g., PT-2048)" required />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="apt-dept">Department <span class="required">*</span></label>
+              <select id="apt-dept" class="form-select" required>
+                <option value="">Select department</option>
+                <option>General Medicine</option>
+                <option>Cardiology</option>
+                <option>Orthopedics</option>
+                <option>Pediatrics</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="apt-doctor">Doctor <span class="required">*</span></label>
+              <select id="apt-doctor" class="form-select" required>
+                <option value="">Select doctor</option>
+                <option>Dr. Mehta</option>
+                <option>Dr. Desai</option>
+                <option>Dr. Shah</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="apt-date">Date <span class="required">*</span></label>
+              <input id="apt-date" type="date" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="apt-slot">Time Slot <span class="required">*</span></label>
+              <select id="apt-slot" class="form-select" required>
+                <option>09:30 AM</option>
+                <option>10:30 AM</option>
+                <option>11:30 AM</option>
+                <option>02:00 PM</option>
+                <option>04:00 PM</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" for="apt-notes">Reason / Notes</label>
+            <textarea id="apt-notes" class="form-textarea" placeholder="Brief reason for visit..."></textarea>
+          </div>
+        </div>
+        <div class="card-footer flex-between">
+          <a href="#" class="btn btn-ghost">Cancel</a>
+          <button type="submit" class="btn btn-primary">Save Appointment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

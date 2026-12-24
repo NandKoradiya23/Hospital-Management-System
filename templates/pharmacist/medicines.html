@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Medicines Inventory – Hospital Management System</title>
+  <link rel="stylesheet" href="../../static/css/main.css" />
+  <style>
+    .app-shell { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: var(--sidebar-width);
+      background: var(--sidebar-bg);
+      color: var(--sidebar-text);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 20;
+    }
+    .sidebar-brand {
+      height: var(--topbar-height);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 var(--space-lg);
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--sidebar-text-active);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .sidebar-nav { padding: var(--space-md); display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .sidebar-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      color: var(--sidebar-text);
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+    .sidebar-link:hover { background: var(--sidebar-hover); color: var(--sidebar-text-active); text-decoration: none; }
+    .sidebar-link.active { background: var(--sidebar-active); color: var(--sidebar-text-active); }
+    .sidebar-footer { padding: var(--space-md); border-top: 1px solid rgba(255, 255, 255, 0.08); }
+
+    .main-area { margin-left: var(--sidebar-width); flex: 1; min-width: 0; }
+    .topbar {
+      height: var(--topbar-height);
+      background: var(--color-surface);
+      border-bottom: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--space-lg);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .page-content { padding: var(--space-lg); max-width: 1280px; width: 100%; }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .filter-bar .form-control { max-width: 280px; }
+    .filter-bar .form-select { max-width: 180px; }
+
+    /* Pure CSS Modal using :target */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-md);
+      z-index: 50;
+    }
+    .modal-backdrop:target { display: flex; }
+    .modal-card { width: 100%; max-width: 560px; box-shadow: var(--shadow-lg); }
+
+    @media (max-width: 960px) {
+      .sidebar { transform: translateX(-100%); }
+      .main-area { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar no-print">
+      <div class="sidebar-brand">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2v20M2 12h20" />
+        </svg>
+        <span>HMS Pharmacy</span>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="dashboard.html" class="sidebar-link">Dashboard</a>
+        <a href="prescription.html" class="sidebar-link">Prescriptions</a>
+        <a href="medicines.html" class="sidebar-link active">Medicines Inventory</a>
+      </nav>
+      <div class="sidebar-footer">
+        <a href="../login.html" class="sidebar-link">Sign Out</a>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <header class="topbar no-print">
+        <h3 style="margin: 0;">Medicines Inventory</h3>
+        <a href="#addMedModal" class="btn btn-primary btn-sm">+ Add Medicine</a>
+      </header>
+
+      <main class="page-content">
+        <!-- Search & Filter -->
+        <div class="card mb-md">
+          <div class="card-body">
+            <form method="GET" action="#" class="filter-bar">
+              <input type="text" name="q" class="form-control" placeholder="Search by name, SKU, or generic..." />
+              <select name="category" class="form-select">
+                <option value="">All Categories</option>
+                <option value="Antibiotic">Antibiotic</option>
+                <option value="Analgesic">Analgesic</option>
+                <option value="Antipyretic">Antipyretic</option>
+                <option value="Cardiac">Cardiac</option>
+                <option value="Vitamin">Vitamin</option>
+              </select>
+              <select name="stock" class="form-select">
+                <option value="">All Stock Levels</option>
+                <option value="low">Low Stock</option>
+                <option value="out">Out of Stock</option>
+              </select>
+              <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
+              <a href="medicines.html" class="btn btn-ghost btn-sm">Reset</a>
+            </form>
+          </div>
+        </div>
+
+        <!-- Medicines Table -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Inventory List (4)</h2>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>SKU</th>
+                  <th>Medicine Name</th>
+                  <th>Category</th>
+                  <th>Batch / Expiry</th>
+                  <th class="text-right">Unit Price</th>
+                  <th class="text-right">Quantity</th>
+                  <th>Status</th>
+                  <th class="text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="text-muted" style="font-family: var(--font-mono); font-size: 0.82rem;">MED-1001</td>
+                  <td>
+                    <div style="font-weight: 500;">Paracetamol</div>
+                    <div class="text-muted" style="font-size: 0.78rem;">500mg Tablet</div>
+                  </td>
+                  <td>Antipyretic</td>
+                  <td>
+                    <div>B-2026-04</div>
+                    <div class="text-muted" style="font-size: 0.78rem;">Exp: 2028-04-30</div>
+                  </td>
+                  <td class="text-right">₹2.50</td>
+                  <td class="text-right"><strong>180</strong></td>
+                  <td><span class="badge badge-success">In Stock</span></td>
+                  <td class="text-right">
+                    <div class="flex gap-sm" style="justify-content: flex-end;">
+                      <a href="#addMedModal" class="btn btn-outline btn-sm">Edit</a>
+                      <button type="button" class="btn btn-danger btn-sm">Delete</button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="text-muted" style="font-family: var(--font-mono); font-size: 0.82rem;">MED-1002</td>
+                  <td>
+                    <div style="font-weight: 500;">Amoxicillin</div>
+                    <div class="text-muted" style="font-size: 0.78rem;">500mg Capsule</div>
+                  </td>
+                  <td>Antibiotic</td>
+                  <td>
+                    <div>B-2026-01</div>
+                    <div class="text-muted" style="font-size: 0.78rem;">Exp: 2027-08-15</div>
+                  </td>
+                  <td class="text-right">₹12.00</td>
+                  <td class="text-right"><strong>0</strong></td>
+                  <td><span class="badge badge-danger">Out of Stock</span></td>
+                  <td class="text-right">
+                    <div class="flex gap-sm" style="justify-content: flex-end;">
+                      <a href="#addMedModal" class="btn btn-outline btn-sm">Edit</a>
+                      <button type="button" class="btn btn-danger btn-sm">Delete</button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="text-muted" style="font-family: var(--font-mono); font-size: 0.82rem;">MED-1003</td>
+                  <td>
+                    <div style="font-weight: 500;">Ibuprofen</div>
+                    <div class="text-muted" style="font-size: 0.78rem;">400mg Tablet</div>
+                  </td>
+                  <td>Analgesic</td>
+                  <td>
+                    <div>B-2026-09</div>
+                    <div class="text-muted" style="font-size: 0.78rem;">Exp: 2028-01-20</div>
+                  </td>
+                  <td class="text-right">₹4.00</td>
+                  <td class="text-right"><strong>8</strong></td>
+                  <td><span class="badge badge-warning">Low Stock</span></td>
+                  <td class="text-right">
+                    <div class="flex gap-sm" style="justify-content: flex-end;">
+                      <a href="#addMedModal" class="btn btn-outline btn-sm">Edit</a>
+                      <button type="button" class="btn btn-danger btn-sm">Delete</button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="text-muted" style="font-family: var(--font-mono); font-size: 0.82rem;">MED-1004</td>
+                  <td>
+                    <div style="font-weight: 500;">Vitamin D3</div>
+                    <div class="text-muted" style="font-size: 0.78rem;">60000 IU Sachet</div>
+                  </td>
+                  <td>Vitamin</td>
+                  <td>
+                    <div>B-2026-11</div>
+                    <div class="text-muted" style="font-size: 0.78rem;">Exp: 2028-11-10</div>
+                  </td>
+                  <td class="text-right">₹35.00</td>
+                  <td class="text-right"><strong>64</strong></td>
+                  <td><span class="badge badge-success">In Stock</span></td>
+                  <td class="text-right">
+                    <div class="flex gap-sm" style="justify-content: flex-end;">
+                      <a href="#addMedModal" class="btn btn-outline btn-sm">Edit</a>
+                      <button type="button" class="btn btn-danger btn-sm">Delete</button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Add Medicine Modal (pure CSS :target) -->
+  <div id="addMedModal" class="modal-backdrop no-print">
+    <div class="card modal-card">
+      <div class="card-header">
+        <h3 class="card-title">Add New Medicine</h3>
+        <a href="#" class="btn btn-ghost btn-sm">✕</a>
+      </div>
+      <form method="POST" action="#">
+        <div class="card-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="med-name">Medicine Name <span class="required">*</span></label>
+              <input id="med-name" name="name" type="text" class="form-control" placeholder="e.g., Paracetamol" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="med-sku">SKU <span class="required">*</span></label>
+              <input id="med-sku" name="sku" type="text" class="form-control" placeholder="e.g., MED-1042" required />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="med-category">Category</label>
+              <select id="med-category" name="category" class="form-select">
+                <option value="Antibiotic">Antibiotic</option>
+                <option value="Analgesic">Analgesic</option>
+                <option value="Antipyretic">Antipyretic</option>
+                <option value="Cardiac">Cardiac</option>
+                <option value="Vitamin">Vitamin</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="med-strength">Strength / Form</label>
+              <input id="med-strength" name="strength" type="text" class="form-control" placeholder="e.g., 500mg Tablet" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="med-price">Unit Price (₹) <span class="required">*</span></label>
+              <input id="med-price" name="unit_price" type="number" step="0.01" min="0" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="med-qty">Initial Quantity <span class="required">*</span></label>
+              <input id="med-qty" name="quantity" type="number" min="0" class="form-control" required />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="med-batch">Batch Number</label>
+              <input id="med-batch" name="batch_no" type="text" class="form-control" placeholder="e.g., B-2026-09" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="med-expiry">Expiry Date</label>
+              <input id="med-expiry" name="expiry_date" type="date" class="form-control" />
+            </div>
+          </div>
+        </div>
+        <div class="card-footer flex-between">
+          <a href="#" class="btn btn-ghost">Cancel</a>
+          <button type="submit" class="btn btn-primary">Save Medicine</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</body>
+</html>
