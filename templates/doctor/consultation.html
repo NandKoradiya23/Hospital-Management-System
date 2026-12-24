@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Consultation – MediCare HMS</title>
+  <link rel="stylesheet" href="../../static/css/main.css">
+  <link rel="stylesheet" href="../../static/css/dashboard.css">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      color: #1e293b;
+      background: #f1f5f9;
+    }
+
+    a { text-decoration: none; color: inherit; }
+    button { font-family: inherit; cursor: pointer; }
+
+    /* ---------- App layout ---------- */
+    .app-layout {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      min-height: 100vh;
+    }
+
+    /* ---------- Sidebar ---------- */
+    .sidebar {
+      background: #0f172a;
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      position: sticky;
+      top: 0;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 20px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #fff;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .sidebar-brand svg { color: #5eead4; flex-shrink: 0; }
+
+    .sidebar-nav {
+      flex: 1;
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .sidebar-nav a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      transition: background 0.15s, color 0.15s;
+    }
+    .sidebar-nav a:hover { background: #1e293b; color: #fff; }
+    .sidebar-nav a.active { background: #0d9488; color: #fff; font-weight: 600; }
+    .sidebar-nav svg { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.85; }
+
+    .sidebar-footer {
+      padding: 12px 10px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .sidebar-footer a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+    }
+    .sidebar-footer a:hover { background: #1e293b; color: #fff; }
+    .sidebar-footer svg { width: 16px; height: 16px; }
+
+    /* ---------- Main ---------- */
+    .main-area { display: flex; flex-direction: column; min-width: 0; }
+
+    .topbar {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      background: #fff;
+      border-bottom: 1px solid #e2e8f0;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .topbar-title { font-size: 1.1rem; font-weight: 600; color: #1e293b; }
+
+    .topbar-user { display: flex; align-items: center; gap: 10px; }
+    .user-avatar {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: #0d9488; color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.8rem; font-weight: 600;
+    }
+    .user-info { display: flex; flex-direction: column; line-height: 1.25; }
+    .user-name { font-size: 0.86rem; font-weight: 600; }
+    .user-role { font-size: 0.72rem; color: #64748b; }
+
+    .page-content { padding: 24px; flex: 1; }
+
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .page-header h2 { font-size: 1.35rem; font-weight: 600; }
+    .page-header p { font-size: 0.86rem; color: #64748b; margin-top: 2px; }
+
+    /* ---------- Buttons ---------- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 16px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      transition: background 0.15s, border-color 0.15s;
+      white-space: nowrap;
+    }
+    .btn-primary { background: #0d9488; color: #fff; }
+    .btn-primary:hover { background: #0f766e; }
+
+    .btn-outline {
+      background: #fff;
+      color: #0d9488;
+      border-color: #0d9488;
+    }
+    .btn-outline:hover { background: #f0fdfa; }
+
+    .btn-ghost {
+      background: #fff;
+      color: #475569;
+      border-color: #e2e8f0;
+    }
+    .btn-ghost:hover { background: #f8fafc; color: #1e293b; border-color: #cbd5e1; }
+
+    .btn-danger {
+      background: #fff;
+      color: #dc2626;
+      border-color: #fecaca;
+    }
+    .btn-danger:hover { background: #fef2f2; border-color: #fca5a5; }
+
+    .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
+    .btn-lg { padding: 11px 22px; font-size: 0.92rem; }
+
+    /* ---------- Cards ---------- */
+    .card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+      margin-bottom: 20px;
+    }
+    .card:last-child { margin-bottom: 0; }
+
+    .card-header {
+      padding: 16px 22px;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .card-title { font-size: 0.98rem; font-weight: 600; color: #1e293b; }
+    .card-body { padding: 22px; }
+
+    /* ---------- Section title with icon ---------- */
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #0f766e;
+      margin-bottom: 16px;
+    }
+    .section-title svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+    .section-title .spacer { flex: 1; }
+
+    /* ---------- Forms ---------- */
+    .form-group { margin-bottom: 16px; }
+    .form-group:last-child { margin-bottom: 0; }
+
+    .form-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+    .form-label .required { color: #dc2626; margin-left: 2px; }
+
+    .form-control,
+    .form-select,
+    .form-textarea {
+      width: 100%;
+      padding: 9px 12px;
+      font-size: 0.88rem;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      color: #1e293b;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .form-control:focus,
+    .form-select:focus,
+    .form-textarea:focus {
+      border-color: #0d9488;
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.12);
+    }
+    .form-textarea {
+      min-height: 88px;
+      resize: vertical;
+      font-family: inherit;
+      line-height: 1.5;
+    }
+    .form-hint {
+      font-size: 0.76rem;
+      color: #64748b;
+      margin-top: 6px;
+    }
+
+    /* ---------- Patient info grid ---------- */
+    .patient-info-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+    .patient-info-row .lbl {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .patient-info-row .val {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #1e293b;
+      margin-top: 3px;
+    }
+
+    /* ---------- Dynamic rows ---------- */
+    .item-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr auto;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .item-row:last-child { margin-bottom: 0; }
+
+    .item-row--lab {
+      grid-template-columns: 2fr 1fr auto;
+    }
+
+    .btn-remove {
+      width: 32px;
+      height: 34px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-remove svg { width: 14px; height: 14px; }
+
+    /* ---------- Bottom actions ---------- */
+    .action-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 6px;
+    }
+    .action-bar .right {
+      display: flex;
+      gap: 10px;
+    }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 960px) {
+      .app-layout { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .patient-info-row { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 720px) {
+      .item-row {
+        grid-template-columns: 1fr 1fr;
+        padding: 12px;
+        background: #f8fafc;
+        border-radius: 8px;
+        margin-bottom: 12px;
+      }
+      .item-row .btn-remove {
+        grid-column: span 2;
+        width: 100%;
+        height: 34px;
+      }
+      .item-row--lab { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 560px) {
+      .page-content { padding: 16px; }
+      .patient-info-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-layout">
+
+    <!-- ================= SIDEBAR ================= -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="16" rx="2"/>
+          <path d="M12 8v8M8 12h8"/>
+        </svg>
+        <span>MediCare HMS</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="dashboard.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5 12 3l9 7.5"/>
+            <path d="M5 9.5V21h14V9.5"/>
+          </svg>
+          Dashboard
+        </a>
+
+        <a href="appointments.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="5" width="18" height="16" rx="2"/>
+            <path d="M16 3v4M8 3v4M3 10h18"/>
+          </svg>
+          Appointments
+        </a>
+
+        <a href="patient-history.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 4h16v16H4z"/>
+            <path d="M8 8h8M8 12h8M8 16h5"/>
+          </svg>
+          Patient History
+        </a>
+
+        <a href="consultation.html" class="active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 3v18M3 12h18"/>
+          </svg>
+          Consultation
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="../shared/login.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <path d="M16 17l5-5-5-5"/>
+            <path d="M21 12H9"/>
+          </svg>
+          Logout
+        </a>
+      </div>
+    </aside>
+
+    <!-- ================= MAIN ================= -->
+    <div class="main-area">
+
+      <header class="topbar">
+        <div class="topbar-title">Consultation</div>
+        <div class="topbar-user">
+          <div class="user-avatar">RS</div>
+          <div class="user-info">
+            <span class="user-name">Dr. Rajesh Sharma</span>
+            <span class="user-role">Doctor</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="page-content">
+
+        <div class="page-header">
+          <div>
+            <h2>New Consultation</h2>
+            <p>Examine, diagnose, and prescribe.</p>
+          </div>
+          <a href="appointments.html" class="btn btn-ghost">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 12H5M12 19l-7-7 7-7"/>
+            </svg>
+            Back to Appointments
+          </a>
+        </div>
+
+        <!-- Patient -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Patient</h3>
+            <select class="form-select" style="max-width:260px;">
+              <option selected>Emily Chen (PAT-004)</option>
+              <option>Mohammed Ali (PAT-005)</option>
+              <option>Priya Nair (PAT-006)</option>
+              <option>David Wong (PAT-007)</option>
+            </select>
+          </div>
+          <div class="card-body">
+            <div class="patient-info-row">
+              <div><div class="lbl">Patient ID</div><div class="val">PAT-004</div></div>
+              <div><div class="lbl">Age / Gender</div><div class="val">34 / Female</div></div>
+              <div><div class="lbl">Blood Group</div><div class="val">A+</div></div>
+              <div><div class="lbl">Appointment</div><div class="val">11:15 AM</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Clinical Notes -->
+        <div class="card">
+          <div class="card-body">
+            <div class="section-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                   stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 21s-7-4.5-7-11a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6.5-7 11-7 11-2 1.5-2 1.5-4 0z"/>
+              </svg>
+              Clinical Notes
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Chief Complaint <span class="required">*</span></label>
+              <textarea class="form-textarea" placeholder="What brought the patient in?">Palpitations for the past 3 days, especially at night.</textarea>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">History / Examination</label>
+              <textarea class="form-textarea" placeholder="Relevant history and examination findings…">No known cardiac history. BP 118/76, HR 82 bpm, regular rhythm. No murmurs. Chest clear. No swelling.</textarea>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Diagnosis <span class="required">*</span></label>
+              <textarea class="form-textarea" placeholder="Working diagnosis…">Sinus tachycardia, likely anxiety-related. ECG requested to rule out arrhythmia.</textarea>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Treatment Plan</label>
+              <textarea class="form-textarea" placeholder="Advice, lifestyle changes, follow-up…">Lifestyle modification. Reduce caffeine. Follow-up in 1 week with ECG report.</textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Prescription -->
+        <div class="card">
+          <div class="card-body">
+            <div class="section-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                   stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="3" width="16" height="18" rx="2"/>
+                <path d="M8 12h8M12 8v8"/>
+              </svg>
+              Prescription
+              <span class="spacer"></span>
+              <button class="btn btn-ghost btn-sm" type="button" onclick="addMedRow()">+ Add Medicine</button>
+            </div>
+
+            <div id="medRows">
+              <div class="item-row">
+                <input type="text" class="form-control" placeholder="Medicine" value="Propranolol 20mg">
+                <input type="text" class="form-control" placeholder="Dosage" value="1 tab">
+                <input type="text" class="form-control" placeholder="Frequency" value="Once daily">
+                <input type="text" class="form-control" placeholder="Duration" value="7 days">
+                <button type="button" class="btn btn-danger btn-sm btn-remove" onclick="removeRow(this)" aria-label="Remove">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                       stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 6 6 18M6 6l12 12"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <p class="form-hint">Columns: Medicine · Dosage · Frequency · Duration</p>
+          </div>
+        </div>
+
+        <!-- Lab Requests -->
+        <div class="card">
+          <div class="card-body">
+            <div class="section-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                   stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/>
+              </svg>
+              Lab Test Requests
+              <span class="spacer"></span>
+              <button class="btn btn-ghost btn-sm" type="button" onclick="addLabRow()">+ Add Test</button>
+            </div>
+
+            <div id="labRows">
+              <div class="item-row item-row--lab">
+                <input type="text" class="form-control" placeholder="Test name" value="ECG">
+                <input type="text" class="form-control" placeholder="Notes / instructions" value="During palpitations">
+                <button type="button" class="btn btn-danger btn-sm btn-remove" onclick="removeRow(this)" aria-label="Remove">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                       stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 6 6 18M6 6l12 12"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Actions -->
+        <div class="action-bar">
+          <a href="appointments.html" class="btn btn-ghost">Cancel</a>
+          <div class="right">
+            <button class="btn btn-outline">Save Draft</button>
+            <button class="btn btn-primary btn-lg">Complete Consultation</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function removeRow(btn) {
+      btn.closest('.item-row').remove();
+    }
+
+    function addMedRow() {
+      const wrap = document.getElementById('medRows');
+      const row = document.createElement('div');
+      row.className = 'item-row';
+      row.innerHTML = `
+        <input type="text" class="form-control" placeholder="Medicine">
+        <input type="text" class="form-control" placeholder="Dosage">
+        <input type="text" class="form-control" placeholder="Frequency">
+        <input type="text" class="form-control" placeholder="Duration">
+        <button type="button" class="btn btn-danger btn-sm btn-remove" onclick="removeRow(this)" aria-label="Remove">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      `;
+      wrap.appendChild(row);
+    }
+
+    function addLabRow() {
+      const wrap = document.getElementById('labRows');
+      const row = document.createElement('div');
+      row.className = 'item-row item-row--lab';
+      row.innerHTML = `
+        <input type="text" class="form-control" placeholder="Test name">
+        <input type="text" class="form-control" placeholder="Notes / instructions">
+        <button type="button" class="btn btn-danger btn-sm btn-remove" onclick="removeRow(this)" aria-label="Remove">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      `;
+      wrap.appendChild(row);
+    }
+  </script>
+</body>
+</html>

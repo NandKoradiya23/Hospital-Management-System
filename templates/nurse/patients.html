@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Assigned Patients – MediCare HMS</title>
+  <link rel="stylesheet" href="../../static/css/main.css">
+  <link rel="stylesheet" href="../../static/css/dashboard.css">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      color: #1e293b;
+      background: #f1f5f9;
+    }
+
+    a { text-decoration: none; color: inherit; }
+    button { font-family: inherit; cursor: pointer; }
+
+    /* ---------- App layout ---------- */
+    .app-layout {
+      display: grid;
+      grid-template-columns: 240px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    /* ---------- Sidebar ---------- */
+    .sidebar {
+      background: #0f172a;
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      position: sticky;
+      top: 0;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 20px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #fff;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .sidebar-brand svg { color: #5eead4; flex-shrink: 0; }
+
+    .sidebar-nav {
+      flex: 1;
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .sidebar-nav a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      transition: background 0.15s, color 0.15s;
+    }
+    .sidebar-nav a:hover { background: #1e293b; color: #fff; }
+    .sidebar-nav a.active { background: #0d9488; color: #fff; font-weight: 600; }
+    .sidebar-nav svg { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.85; }
+
+    .sidebar-footer {
+      padding: 12px 10px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .sidebar-footer a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+    }
+    .sidebar-footer a:hover { background: #1e293b; color: #fff; }
+    .sidebar-footer svg { width: 16px; height: 16px; }
+
+    /* ---------- Main ---------- */
+    .main-area { display: flex; flex-direction: column; min-width: 0; overflow-x: hidden; }
+
+    .topbar {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      background: #fff;
+      border-bottom: 1px solid #e2e8f0;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .topbar-title { font-size: 1.1rem; font-weight: 600; color: #1e293b; }
+
+    .topbar-user { display: flex; align-items: center; gap: 10px; }
+    .user-avatar {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: #0d9488; color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.8rem; font-weight: 600;
+    }
+    .user-info { display: flex; flex-direction: column; line-height: 1.25; }
+    .user-name { font-size: 0.86rem; font-weight: 600; }
+    .user-role { font-size: 0.72rem; color: #64748b; }
+
+    .page-content { padding: 24px; flex: 1; min-width: 0; }
+
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .page-header h2 { font-size: 1.35rem; font-weight: 600; }
+    .page-header p { font-size: 0.86rem; color: #64748b; margin-top: 2px; }
+
+    /* ---------- Buttons ---------- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 16px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      transition: background 0.15s, border-color 0.15s;
+      white-space: nowrap;
+    }
+    .btn-primary { background: #0d9488; color: #fff; }
+    .btn-primary:hover { background: #0f766e; }
+
+    .btn-ghost {
+      background: #fff;
+      color: #475569;
+      border-color: #e2e8f0;
+    }
+    .btn-ghost:hover { background: #f8fafc; color: #1e293b; border-color: #cbd5e1; }
+
+    .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
+
+    /* ---------- Stat cards ---------- */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 18px 20px;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+      min-width: 0;
+    }
+
+    .stat-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .stat-icon svg { width: 20px; height: 20px; }
+    .stat-icon.blue   { background: #dbeafe; color: #1d4ed8; }
+    .stat-icon.green  { background: #dcfce7; color: #15803d; }
+    .stat-icon.orange { background: #fef3c7; color: #b45309; }
+    .stat-icon.teal   { background: #ccfbf1; color: #0f766e; }
+
+    .stat-value { font-size: 1.45rem; font-weight: 700; line-height: 1.1; color: #1e293b; }
+    .stat-label { font-size: 0.8rem; color: #64748b; margin-top: 3px; }
+
+    /* ---------- Card & Table ---------- */
+    .card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+      margin-bottom: 20px;
+    }
+    .card:last-child { margin-bottom: 0; }
+
+    .card-header {
+      padding: 16px 22px;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .card-title { font-size: 0.98rem; font-weight: 600; color: #1e293b; }
+
+    /* ---------- Toolbar ---------- */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 22px 0;
+      flex-wrap: wrap;
+    }
+
+    .form-control,
+    .form-select {
+      height: 38px;
+      padding: 0 12px;
+      font-size: 0.86rem;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      color: #1e293b;
+      outline: none;
+    }
+    .form-control:focus,
+    .form-select:focus {
+      border-color: #0d9488;
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.12);
+    }
+
+    .table-wrap { overflow-x: auto; width: 100%; padding-top: 14px; }
+
+    .table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    .table thead th {
+      text-align: left;
+      padding: 11px 18px;
+      background: #f8fafc;
+      color: #64748b;
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-top: 1px solid #e2e8f0;
+      border-bottom: 1px solid #e2e8f0;
+      white-space: nowrap;
+    }
+    .table tbody td {
+      padding: 13px 18px;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: middle;
+      color: #334155;
+    }
+    .table tbody tr:last-child td { border-bottom: none; }
+    .table tbody tr:hover { background: #f8fafc; }
+    .table td strong { color: #1e293b; }
+
+    /* ---------- Badges ---------- */
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge-success { background: #dcfce7; color: #166534; }
+    .badge-warning { background: #fef3c7; color: #92400e; }
+    .badge-danger  { background: #fee2e2; color: #991b1b; }
+    .badge-info    { background: #dbeafe; color: #1e40af; }
+    .badge-muted   { background: #e2e8f0; color: #475569; }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 960px) {
+      .app-layout { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      .stat-grid { grid-template-columns: 1fr; }
+      .page-content { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-layout">
+
+    <!-- ================= SIDEBAR ================= -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="16" rx="2"/>
+          <path d="M12 8v8M8 12h8"/>
+        </svg>
+        <span>MediCare HMS</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="dashboard.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5 12 3l9 7.5"/>
+            <path d="M5 9.5V21h14V9.5"/>
+          </svg>
+          Dashboard
+        </a>
+
+        <a href="patients.html" class="active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 4h16v16H4z"/>
+            <path d="M8 8h8M8 12h8M8 16h5"/>
+          </svg>
+          Patients
+        </a>
+
+        <a href="vitals.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12h4l2-6 4 12 2-6h6"/>
+          </svg>
+          Vitals
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="../shared/login.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <path d="M16 17l5-5-5-5"/>
+            <path d="M21 12H9"/>
+          </svg>
+          Logout
+        </a>
+      </div>
+    </aside>
+
+    <!-- ================= MAIN ================= -->
+    <div class="main-area">
+
+      <header class="topbar">
+        <div class="topbar-title">Assigned Patients</div>
+        <div class="topbar-user">
+          <div class="user-avatar">PP</div>
+          <div class="user-info">
+            <span class="user-name">Priya Patel</span>
+            <span class="user-role">Nurse</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="page-content">
+
+        <div class="page-header">
+          <div>
+            <h2>Assigned Patients</h2>
+            <p>View patient details, assigned doctors, and nursing notes.</p>
+          </div>
+          <a href="vitals.html" class="btn btn-primary">+ Record Vitals</a>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat-card">
+            <div class="stat-icon blue">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                   stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+              </svg>
+            </div>
+            <div><div class="stat-value">12</div><div class="stat-label">Total Assigned</div></div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon teal">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                   stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 21h18M5 21V7l7-4 7 4v14"/>
+                <path d="M9 21v-6h6v6"/>
+              </svg>
+            </div>
+            <div><div class="stat-value">8</div><div class="stat-label">In Ward / ICU</div></div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon green">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                   stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 6 9 17l-5-5"/>
+              </svg>
+            </div>
+            <div><div class="stat-value">4</div><div class="stat-label">Outpatient (OPD)</div></div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon orange">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                   stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"/>
+                <path d="M12 7v5l3 2"/>
+              </svg>
+            </div>
+            <div><div class="stat-value">3</div><div class="stat-label">Under Observation</div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Patient List</h3>
+          </div>
+
+          <div class="toolbar">
+            <input type="text" class="form-control" style="max-width:240px;" placeholder="Search patient name or ID…">
+            <select class="form-select" style="max-width:170px;">
+              <option value="">All Locations</option>
+              <option>Ward A</option>
+              <option>Ward B</option>
+              <option>ICU</option>
+              <option>OPD</option>
+            </select>
+            <select class="form-select" style="max-width:180px;">
+              <option value="">All Doctors</option>
+              <option>Dr. Rajesh Sharma</option>
+              <option>Dr. Meera Patel</option>
+              <option>Dr. Anil Kapoor</option>
+              <option>Dr. Suresh Iyer</option>
+            </select>
+          </div>
+
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Patient</th>
+                  <th>Age / Gender</th>
+                  <th>Location</th>
+                  <th>Primary Doctor</th>
+                  <th>Diagnosis</th>
+                  <th>Last Vitals</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>John Doe</strong><br><span style="font-size:0.78rem;color:#64748b;">PAT-001</span></td>
+                  <td>42 / Male</td>
+                  <td>Ward A – Bed 3</td>
+                  <td>Dr. Rajesh Sharma</td>
+                  <td>Hypertension</td>
+                  <td>10 min ago</td>
+                  <td><a href="vitals.html" class="btn btn-ghost btn-sm">View / Record</a></td>
+                </tr>
+                <tr>
+                  <td><strong>Sarah Khan</strong><br><span style="font-size:0.78rem;color:#64748b;">PAT-002</span></td>
+                  <td>36 / Female</td>
+                  <td>Ward A – Bed 5</td>
+                  <td>Dr. Rajesh Sharma</td>
+                  <td>Chest pain (under review)</td>
+                  <td>25 min ago</td>
+                  <td><a href="vitals.html" class="btn btn-ghost btn-sm">View / Record</a></td>
+                </tr>
+                <tr>
+                  <td><strong>Ravi Patel</strong><br><span style="font-size:0.78rem;color:#64748b;">PAT-003</span></td>
+                  <td>50 / Male</td>
+                  <td>Ward B – Bed 1</td>
+                  <td>Dr. Meera Patel</td>
+                  <td>ECG review</td>
+                  <td>40 min ago</td>
+                  <td><a href="vitals.html" class="btn btn-ghost btn-sm">View / Record</a></td>
+                </tr>
+                <tr>
+                  <td><strong>Emily Chen</strong><br><span style="font-size:0.78rem;color:#64748b;">PAT-004</span></td>
+                  <td>34 / Female</td>
+                  <td>Ward A – Bed 6</td>
+                  <td>Dr. Rajesh Sharma</td>
+                  <td>Fever / Palpitations</td>
+                  <td>1 hr ago</td>
+                  <td><a href="vitals.html" class="btn btn-primary btn-sm">Record Now</a></td>
+                </tr>
+                <tr>
+                  <td><strong>Mohammed Ali</strong><br><span style="font-size:0.78rem;color:#64748b;">PAT-005</span></td>
+                  <td>28 / Male</td>
+                  <td>Ward B – Bed 4</td>
+                  <td>Dr. Sneha Reddy</td>
+                  <td>Routine check-up</td>
+                  <td>2 hr ago</td>
+                  <td><a href="vitals.html" class="btn btn-primary btn-sm">Record Now</a></td>
+                </tr>
+                <tr>
+                  <td><strong>Priya Nair</strong><br><span style="font-size:0.78rem;color:#64748b;">PAT-006</span></td>
+                  <td>45 / Female</td>
+                  <td>Ward A – Bed 2</td>
+                  <td>Dr. Rajesh Sharma</td>
+                  <td>BP review</td>
+                  <td>3 hr ago</td>
+                  <td><a href="vitals.html" class="btn btn-primary btn-sm">Record Now</a></td>
+                </tr>
+                <tr>
+                  <td><strong>David Wong</strong><br><span style="font-size:0.78rem;color:#64748b;">PAT-007</span></td>
+                  <td>61 / Male</td>
+                  <td>ICU – Bed 1</td>
+                  <td>Dr. Rajesh Sharma</td>
+                  <td>Shortness of breath</td>
+                  <td>4 hr ago</td>
+                  <td><a href="vitals.html" class="btn btn-primary btn-sm">Record Now</a></td>
+                </tr>
+                <tr>
+                  <td><strong>Ananya Rao</strong><br><span style="font-size:0.78rem;color:#64748b;">PAT-008</span></td>
+                  <td>29 / Female</td>
+                  <td>Ward B – Bed 4</td>
+                  <td>Dr. Suresh Iyer</td>
+                  <td>Post-op observation</td>
+                  <td>5 hr ago</td>
+                  <td><a href="vitals.html" class="btn btn-primary btn-sm">Record Now</a></td>
+                </tr>
+                <tr>
+                  <td><strong>Neha Joshi</strong><br><span style="font-size:0.78rem;color:#64748b;">PAT-009</span></td>
+                  <td>54 / Female</td>
+                  <td>OPD – Room 4</td>
+                  <td>Dr. Suresh Iyer</td>
+                  <td>Type 2 Diabetes</td>
+                  <td>Yesterday</td>
+                  <td><a href="vitals.html" class="btn btn-ghost btn-sm">View / Record</a></td>
+                </tr>
+                <tr>
+                  <td><strong>Arjun Deshmukh</strong><br><span style="font-size:0.78rem;color:#64748b;">PAT-010</span></td>
+                  <td>67 / Male</td>
+                  <td>Ward A – Bed 8</td>
+                  <td>Dr. Anil Kapoor</td>
+                  <td>Post-fracture care</td>
+                  <td>Yesterday</td>
+                  <td><a href="vitals.html" class="btn btn-ghost btn-sm">View / Record</a></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

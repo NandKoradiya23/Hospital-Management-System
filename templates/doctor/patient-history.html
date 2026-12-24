@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Patient History – MediCare HMS</title>
+  <link rel="stylesheet" href="../../static/css/main.css">
+  <link rel="stylesheet" href="../../static/css/dashboard.css">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      color: #1e293b;
+      background: #f1f5f9;
+    }
+
+    a { text-decoration: none; color: inherit; }
+    button { font-family: inherit; cursor: pointer; }
+
+    /* ---------- App layout ---------- */
+    .app-layout {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      min-height: 100vh;
+    }
+
+    /* ---------- Sidebar ---------- */
+    .sidebar {
+      background: #0f172a;
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      position: sticky;
+      top: 0;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 20px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #fff;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .sidebar-brand svg { color: #5eead4; flex-shrink: 0; }
+
+    .sidebar-nav {
+      flex: 1;
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .sidebar-nav a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      transition: background 0.15s, color 0.15s;
+    }
+    .sidebar-nav a:hover { background: #1e293b; color: #fff; }
+    .sidebar-nav a.active { background: #0d9488; color: #fff; font-weight: 600; }
+    .sidebar-nav svg { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.85; }
+
+    .sidebar-footer {
+      padding: 12px 10px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .sidebar-footer a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+    }
+    .sidebar-footer a:hover { background: #1e293b; color: #fff; }
+    .sidebar-footer svg { width: 16px; height: 16px; }
+
+    /* ---------- Main ---------- */
+    .main-area { display: flex; flex-direction: column; min-width: 0; }
+
+    .topbar {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      background: #fff;
+      border-bottom: 1px solid #e2e8f0;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .topbar-title { font-size: 1.1rem; font-weight: 600; color: #1e293b; }
+
+    .topbar-user { display: flex; align-items: center; gap: 10px; }
+    .user-avatar {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: #0d9488; color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.8rem; font-weight: 600;
+    }
+    .user-info { display: flex; flex-direction: column; line-height: 1.25; }
+    .user-name { font-size: 0.86rem; font-weight: 600; }
+    .user-role { font-size: 0.72rem; color: #64748b; }
+
+    .page-content { padding: 24px; flex: 1; }
+
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .page-header h2 { font-size: 1.35rem; font-weight: 600; }
+    .page-header p { font-size: 0.86rem; color: #64748b; margin-top: 2px; }
+
+    /* ---------- Buttons ---------- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 16px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      transition: background 0.15s, border-color 0.15s;
+      white-space: nowrap;
+    }
+    .btn-primary { background: #0d9488; color: #fff; }
+    .btn-primary:hover { background: #0f766e; }
+
+    .btn-ghost {
+      background: #fff;
+      color: #475569;
+      border-color: #e2e8f0;
+    }
+    .btn-ghost:hover { background: #f8fafc; color: #1e293b; border-color: #cbd5e1; }
+
+    .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
+
+    /* ---------- Cards ---------- */
+    .card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+      margin-bottom: 20px;
+    }
+    .card:last-child { margin-bottom: 0; }
+
+    .card-body { padding: 22px; }
+
+    /* ---------- Patient selector ---------- */
+    .patient-selector {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .patient-selector label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #334155;
+      white-space: nowrap;
+    }
+    .form-select {
+      padding: 9px 12px;
+      font-size: 0.88rem;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      color: #1e293b;
+      outline: none;
+      min-width: 260px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .form-select:focus {
+      border-color: #0d9488;
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.12);
+    }
+
+    /* ---------- Patient summary banner ---------- */
+    .patient-banner {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .patient-avatar {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      background: #ccfbf1;
+      color: #0f766e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      border: 2px solid #5eead4;
+    }
+    .patient-meta {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      flex: 1;
+      min-width: 280px;
+    }
+    .meta-item { font-size: 0.85rem; }
+    .meta-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .meta-value {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #1e293b;
+      margin-top: 3px;
+    }
+
+    .known-conditions {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px dashed #e2e8f0;
+      font-size: 0.86rem;
+      color: #475569;
+    }
+    .known-conditions strong { color: #1e293b; }
+
+    /* ---------- Tabs ---------- */
+    .tabs {
+      display: flex;
+      gap: 2px;
+      padding: 0 16px;
+      border-bottom: 1px solid #e2e8f0;
+      background: #f8fafc;
+      overflow-x: auto;
+    }
+    .tab {
+      padding: 13px 18px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: #64748b;
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      white-space: nowrap;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .tab:hover { color: #1e293b; }
+    .tab.active {
+      color: #0f766e;
+      border-bottom-color: #0d9488;
+      font-weight: 600;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ---------- Table ---------- */
+    .table-wrap { overflow-x: auto; }
+
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .table thead th {
+      text-align: left;
+      padding: 11px 18px;
+      background: #f8fafc;
+      color: #64748b;
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-bottom: 1px solid #e2e8f0;
+      white-space: nowrap;
+    }
+    .table tbody td {
+      padding: 13px 18px;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: middle;
+      color: #334155;
+    }
+    .table tbody tr:last-child td { border-bottom: none; }
+    .table tbody tr:hover { background: #f8fafc; }
+
+    /* ---------- Badges ---------- */
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge-success { background: #dcfce7; color: #166534; }
+    .badge-warning { background: #fef3c7; color: #92400e; }
+    .badge-muted   { background: #e2e8f0; color: #475569; }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 960px) {
+      .app-layout { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .patient-meta { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 560px) {
+      .page-content { padding: 16px; }
+      .patient-meta { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-layout">
+
+    <!-- ================= SIDEBAR ================= -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="16" rx="2"/>
+          <path d="M12 8v8M8 12h8"/>
+        </svg>
+        <span>MediCare HMS</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="dashboard.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5 12 3l9 7.5"/>
+            <path d="M5 9.5V21h14V9.5"/>
+          </svg>
+          Dashboard
+        </a>
+
+        <a href="appointments.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="5" width="18" height="16" rx="2"/>
+            <path d="M16 3v4M8 3v4M3 10h18"/>
+          </svg>
+          Appointments
+        </a>
+
+        <a href="patient-history.html" class="active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 4h16v16H4z"/>
+            <path d="M8 8h8M8 12h8M8 16h5"/>
+          </svg>
+          Patient History
+        </a>
+
+        <a href="consultation.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 3v18M3 12h18"/>
+          </svg>
+          Consultation
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="../shared/login.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <path d="M16 17l5-5-5-5"/>
+            <path d="M21 12H9"/>
+          </svg>
+          Logout
+        </a>
+      </div>
+    </aside>
+
+    <!-- ================= MAIN ================= -->
+    <div class="main-area">
+
+      <header class="topbar">
+        <div class="topbar-title">Patient History</div>
+        <div class="topbar-user">
+          <div class="user-avatar">RS</div>
+          <div class="user-info">
+            <span class="user-name">Dr. Rajesh Sharma</span>
+            <span class="user-role">Doctor</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="page-content">
+
+        <div class="page-header">
+          <div>
+            <h2>Patient History</h2>
+            <p>Complete medical record at a glance.</p>
+          </div>
+          <a href="consultation.html" class="btn btn-primary">+ New Consultation</a>
+        </div>
+
+        <!-- Patient selector -->
+        <div class="card">
+          <div class="card-body">
+            <div class="patient-selector">
+              <label>Select Patient</label>
+              <select class="form-select">
+                <option selected>John Doe (PAT-001)</option>
+                <option>Sarah Khan (PAT-002)</option>
+                <option>Ravi Patel (PAT-003)</option>
+                <option>Emily Chen (PAT-004)</option>
+                <option>Mohammed Ali (PAT-005)</option>
+                <option>Priya Nair (PAT-006)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Patient banner -->
+        <div class="card">
+          <div class="card-body">
+            <div class="patient-banner">
+              <div class="patient-avatar">JD</div>
+              <div class="patient-meta">
+                <div class="meta-item">
+                  <div class="meta-label">Patient ID</div>
+                  <div class="meta-value">PAT-001</div>
+                </div>
+                <div class="meta-item">
+                  <div class="meta-label">Age / Gender</div>
+                  <div class="meta-value">42 / Male</div>
+                </div>
+                <div class="meta-item">
+                  <div class="meta-label">Phone</div>
+                  <div class="meta-value">9876543214</div>
+                </div>
+                <div class="meta-item">
+                  <div class="meta-label">Blood Group</div>
+                  <div class="meta-value">O+</div>
+                </div>
+              </div>
+            </div>
+            <div class="known-conditions">
+              <strong>Known Conditions:</strong> Hypertension, Type 2 Diabetes
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="card">
+          <div class="tabs">
+            <button class="tab active" onclick="switchTab(event, 'consultations')">Consultations</button>
+            <button class="tab" onclick="switchTab(event, 'prescriptions')">Prescriptions</button>
+            <button class="tab" onclick="switchTab(event, 'labs')">Lab Reports</button>
+            <button class="tab" onclick="switchTab(event, 'vitals')">Vitals</button>
+          </div>
+
+          <!-- Consultations -->
+          <div class="tab-panel active" id="consultations">
+            <div class="table-wrap">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Doctor</th>
+                    <th>Chief Complaint</th>
+                    <th>Diagnosis</th>
+                    <th>Treatment Plan</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>18 Dec 2026</td>
+                    <td>Dr. Rajesh Sharma</td>
+                    <td>Headache, dizziness</td>
+                    <td>Hypertension (Stage 1)</td>
+                    <td>Amlodipine 5mg daily</td>
+                    <td><button class="btn btn-ghost btn-sm">View</button></td>
+                  </tr>
+                  <tr>
+                    <td>02 Dec 2026</td>
+                    <td>Dr. Rajesh Sharma</td>
+                    <td>Routine follow-up</td>
+                    <td>Type 2 Diabetes</td>
+                    <td>Metformin 500mg twice daily</td>
+                    <td><button class="btn btn-ghost btn-sm">View</button></td>
+                  </tr>
+                  <tr>
+                    <td>15 Nov 2026</td>
+                    <td>Dr. Suresh Iyer</td>
+                    <td>Fatigue, thirst</td>
+                    <td>Pre-diabetes</td>
+                    <td>Diet + exercise, recheck in 4 weeks</td>
+                    <td><button class="btn btn-ghost btn-sm">View</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Prescriptions -->
+          <div class="tab-panel" id="prescriptions">
+            <div class="table-wrap">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Doctor</th>
+                    <th>Items</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>18 Dec 2026</td>
+                    <td>Dr. Rajesh Sharma</td>
+                    <td>Amlodipine 5mg × 30 days</td>
+                    <td><span class="badge badge-success">Dispensed</span></td>
+                    <td><button class="btn btn-ghost btn-sm">View</button></td>
+                  </tr>
+                  <tr>
+                    <td>02 Dec 2026</td>
+                    <td>Dr. Rajesh Sharma</td>
+                    <td>Metformin 500mg × 30 days</td>
+                    <td><span class="badge badge-success">Dispensed</span></td>
+                    <td><button class="btn btn-ghost btn-sm">View</button></td>
+                  </tr>
+                  <tr>
+                    <td>15 Nov 2026</td>
+                    <td>Dr. Suresh Iyer</td>
+                    <td>Vitamin D3 × 60 days</td>
+                    <td><span class="badge badge-success">Dispensed</span></td>
+                    <td><button class="btn btn-ghost btn-sm">View</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Lab Reports -->
+          <div class="tab-panel" id="labs">
+            <div class="table-wrap">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Test</th>
+                    <th>Requested By</th>
+                    <th>Result</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>20 Dec 2026</td>
+                    <td>Lipid Profile</td>
+                    <td>Dr. Rajesh Sharma</td>
+                    <td>Cholesterol 210 mg/dL (High)</td>
+                    <td><span class="badge badge-success">Completed</span></td>
+                    <td><button class="btn btn-ghost btn-sm">View Report</button></td>
+                  </tr>
+                  <tr>
+                    <td>18 Dec 2026</td>
+                    <td>ECG</td>
+                    <td>Dr. Rajesh Sharma</td>
+                    <td>Normal sinus rhythm</td>
+                    <td><span class="badge badge-success">Completed</span></td>
+                    <td><button class="btn btn-ghost btn-sm">View Report</button></td>
+                  </tr>
+                  <tr>
+                    <td>03 Dec 2026</td>
+                    <td>HbA1c</td>
+                    <td>Dr. Rajesh Sharma</td>
+                    <td>6.8% (Borderline)</td>
+                    <td><span class="badge badge-success">Completed</span></td>
+                    <td><button class="btn btn-ghost btn-sm">View Report</button></td>
+                  </tr>
+                  <tr>
+                    <td>24 Dec 2026</td>
+                    <td>Blood Sugar (Fasting)</td>
+                    <td>Dr. Rajesh Sharma</td>
+                    <td>—</td>
+                    <td><span class="badge badge-warning">Pending</span></td>
+                    <td>—</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Vitals -->
+          <div class="tab-panel" id="vitals">
+            <div class="table-wrap">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Date / Time</th>
+                    <th>Temp</th>
+                    <th>BP</th>
+                    <th>Pulse</th>
+                    <th>SpO₂</th>
+                    <th>Recorded By</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>24 Dec 2026, 10:15</td><td>98.4°F</td><td>120/80</td><td>72</td><td>99%</td><td>Priya Patel</td></tr>
+                  <tr><td>23 Dec 2026, 18:30</td><td>98.6°F</td><td>125/82</td><td>76</td><td>98%</td><td>Priya Patel</td></tr>
+                  <tr><td>22 Dec 2026, 09:00</td><td>98.2°F</td><td>118/78</td><td>74</td><td>99%</td><td>Priya Patel</td></tr>
+                  <tr><td>18 Dec 2026, 11:45</td><td>99.1°F</td><td>130/85</td><td>80</td><td>97%</td><td>Priya Patel</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function switchTab(e, id) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      e.target.classList.add('active');
+      document.getElementById(id).classList.add('active');
+    }
+  </script>
+</body>
+</html> 

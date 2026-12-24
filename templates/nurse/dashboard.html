@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nurse Dashboard – MediCare HMS</title>
+  <link rel="stylesheet" href="../../static/css/main.css">
+  <link rel="stylesheet" href="../../static/css/dashboard.css">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      color: #1e293b;
+      background: #f1f5f9;
+    }
+
+    a { text-decoration: none; color: inherit; }
+    button { font-family: inherit; cursor: pointer; }
+
+    /* ---------- App layout ---------- */
+    .app-layout {
+      display: grid;
+      grid-template-columns: 240px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    /* ---------- Sidebar ---------- */
+    .sidebar {
+      background: #0f172a;
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      position: sticky;
+      top: 0;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 20px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #fff;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .sidebar-brand svg { color: #5eead4; flex-shrink: 0; }
+
+    .sidebar-nav {
+      flex: 1;
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .sidebar-nav a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      transition: background 0.15s, color 0.15s;
+    }
+    .sidebar-nav a:hover { background: #1e293b; color: #fff; }
+    .sidebar-nav a.active { background: #0d9488; color: #fff; font-weight: 600; }
+    .sidebar-nav svg { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.85; }
+
+    .sidebar-footer {
+      padding: 12px 10px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .sidebar-footer a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+    }
+    .sidebar-footer a:hover { background: #1e293b; color: #fff; }
+    .sidebar-footer svg { width: 16px; height: 16px; }
+
+    /* ---------- Main ---------- */
+    .main-area { display: flex; flex-direction: column; min-width: 0; overflow-x: hidden; }
+
+    .topbar {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      background: #fff;
+      border-bottom: 1px solid #e2e8f0;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .topbar-title { font-size: 1.1rem; font-weight: 600; color: #1e293b; }
+
+    .topbar-user { display: flex; align-items: center; gap: 10px; }
+    .user-avatar {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: #0d9488; color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.8rem; font-weight: 600;
+    }
+    .user-info { display: flex; flex-direction: column; line-height: 1.25; }
+    .user-name { font-size: 0.86rem; font-weight: 600; }
+    .user-role { font-size: 0.72rem; color: #64748b; }
+
+    .page-content { padding: 24px; flex: 1; min-width: 0; }
+
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .page-header h2 { font-size: 1.35rem; font-weight: 600; }
+    .page-header p { font-size: 0.86rem; color: #64748b; margin-top: 2px; }
+
+    /* ---------- Buttons ---------- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 16px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      transition: background 0.15s, border-color 0.15s;
+      white-space: nowrap;
+    }
+    .btn-primary { background: #0d9488; color: #fff; }
+    .btn-primary:hover { background: #0f766e; }
+
+    .btn-ghost {
+      background: #fff;
+      color: #475569;
+      border-color: #e2e8f0;
+    }
+    .btn-ghost:hover { background: #f8fafc; color: #1e293b; border-color: #cbd5e1; }
+
+    .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
+
+    /* ---------- Stat cards: 1 ROW OF 4 ---------- */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 18px 20px;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+      min-width: 0;
+    }
+
+    .stat-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .stat-icon svg { width: 20px; height: 20px; }
+    .stat-icon.blue   { background: #dbeafe; color: #1d4ed8; }
+    .stat-icon.green  { background: #dcfce7; color: #15803d; }
+    .stat-icon.orange { background: #fef3c7; color: #b45309; }
+    .stat-icon.red    { background: #fee2e2; color: #dc2626; }
+
+    .stat-value { font-size: 1.45rem; font-weight: 700; line-height: 1.1; color: #1e293b; }
+    .stat-label { font-size: 0.8rem; color: #64748b; margin-top: 3px; }
+
+    /* ---------- Card & Table ---------- */
+    .card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+      margin-bottom: 20px;
+    }
+    .card:last-child { margin-bottom: 0; }
+
+    .card-header {
+      padding: 16px 22px;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .card-title { font-size: 0.98rem; font-weight: 600; color: #1e293b; }
+
+    .table-wrap { overflow-x: auto; width: 100%; }
+
+    .table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    .table thead th {
+      text-align: left;
+      padding: 11px 18px;
+      background: #f8fafc;
+      color: #64748b;
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-bottom: 1px solid #e2e8f0;
+      white-space: nowrap;
+    }
+    .table tbody td {
+      padding: 13px 18px;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: middle;
+      color: #334155;
+    }
+    .table tbody tr:last-child td { border-bottom: none; }
+    .table tbody tr:hover { background: #f8fafc; }
+    .table td strong { color: #1e293b; }
+
+    /* ---------- Badges ---------- */
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge-success { background: #dcfce7; color: #166534; }
+    .badge-warning { background: #fef3c7; color: #92400e; }
+    .badge-danger  { background: #fee2e2; color: #991b1b; }
+    .badge-info    { background: #dbeafe; color: #1e40af; }
+    .badge-muted   { background: #e2e8f0; color: #475569; }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 960px) {
+      .app-layout { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      .stat-grid { grid-template-columns: 1fr; }
+      .page-content { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-layout">
+
+    <!-- ================= SIDEBAR ================= -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="16" rx="2"/>
+          <path d="M12 8v8M8 12h8"/>
+        </svg>
+        <span>MediCare HMS</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="dashboard.html" class="active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5 12 3l9 7.5"/>
+            <path d="M5 9.5V21h14V9.5"/>
+          </svg>
+          Dashboard
+        </a>
+
+        <a href="patients.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 4h16v16H4z"/>
+            <path d="M8 8h8M8 12h8M8 16h5"/>
+          </svg>
+          Patients
+        </a>
+
+        <a href="vitals.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12h4l2-6 4 12 2-6h6"/>
+          </svg>
+          Vitals
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="../shared/login.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <path d="M16 17l5-5-5-5"/>
+            <path d="M21 12H9"/>
+          </svg>
+          Logout
+        </a>
+      </div>
+    </aside>
+
+    <!-- ================= MAIN ================= -->
+    <div class="main-area">
+
+      <header class="topbar">
+        <div class="topbar-title">Nurse Dashboard</div>
+        <div class="topbar-user">
+          <div class="user-avatar">PP</div>
+          <div class="user-info">
+            <span class="user-name">Priya Patel</span>
+            <span class="user-role">Nurse</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="page-content">
+
+        <div class="page-header">
+          <div>
+            <h2>Nurse Station</h2>
+            <p>Assigned patients and recent vital recordings — 24 Dec 2026</p>
+          </div>
+          <a href="vitals.html" class="btn btn-primary">+ Record Vitals</a>
+        </div>
+
+        <!-- Stat cards (4 in one row) -->
+        <div class="stat-grid">
+          <div class="stat-card">
+            <div class="stat-icon blue">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                   stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+              </svg>
+            </div>
+            <div>
+              <div class="stat-value">12</div>
+              <div class="stat-label">Assigned Patients</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon green">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                   stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12h4l2-6 4 12 2-6h6"/>
+              </svg>
+            </div>
+            <div>
+              <div class="stat-value">8</div>
+              <div class="stat-label">Vitals Today</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon orange">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                   stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"/>
+                <path d="M12 7v5l3 2"/>
+              </svg>
+            </div>
+            <div>
+              <div class="stat-value">4</div>
+              <div class="stat-label">Pending Rounds</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon red">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                   stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                <path d="M12 9v4M12 17h.01"/>
+              </svg>
+            </div>
+            <div>
+              <div class="stat-value">2</div>
+              <div class="stat-label">Alerts</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Vitals -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Recent Vitals</h3>
+            <a href="vitals.html" class="btn btn-ghost btn-sm">View All</a>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Patient</th>
+                  <th>Temp</th>
+                  <th>BP</th>
+                  <th>Pulse</th>
+                  <th>SpO2</th>
+                  <th>Status</th>
+                  <th>Recorded</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>John Doe</strong> (PAT-001)</td>
+                  <td>98.4°F</td>
+                  <td>120/80</td>
+                  <td>72 bpm</td>
+                  <td>99%</td>
+                  <td><span class="badge badge-success">Normal</span></td>
+                  <td>10 min ago</td>
+                </tr>
+                <tr>
+                  <td><strong>Sarah Khan</strong> (PAT-002)</td>
+                  <td>99.1°F</td>
+                  <td>118/76</td>
+                  <td>76 bpm</td>
+                  <td>98%</td>
+                  <td><span class="badge badge-success">Normal</span></td>
+                  <td>25 min ago</td>
+                </tr>
+                <tr>
+                  <td><strong>Ravi Patel</strong> (PAT-003)</td>
+                  <td>98.6°F</td>
+                  <td>130/85</td>
+                  <td>80 bpm</td>
+                  <td>97%</td>
+                  <td><span class="badge badge-warning">Elevated BP</span></td>
+                  <td>40 min ago</td>
+                </tr>
+                <tr>
+                  <td><strong>Emily Chen</strong> (PAT-004)</td>
+                  <td>101.2°F</td>
+                  <td>110/70</td>
+                  <td>95 bpm</td>
+                  <td>95%</td>
+                  <td><span class="badge badge-danger">High Fever</span></td>
+                  <td>1 hr ago</td>
+                </tr>
+                <tr>
+                  <td><strong>Mohammed Ali</strong> (PAT-005)</td>
+                  <td>98.2°F</td>
+                  <td>125/82</td>
+                  <td>74 bpm</td>
+                  <td>99%</td>
+                  <td><span class="badge badge-success">Normal</span></td>
+                  <td>2 hr ago</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Pending Rounds -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Pending Vitals Rounds</h3>
+            <a href="patients.html" class="btn btn-ghost btn-sm">Assigned Patients</a>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Patient</th>
+                  <th>Room / Bed</th>
+                  <th>Doctor</th>
+                  <th>Condition</th>
+                  <th>Last Vitals</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Priya Nair</strong> (PAT-006)</td>
+                  <td>Ward A – Bed 2</td>
+                  <td>Dr. Rajesh Sharma</td>
+                  <td>BP review</td>
+                  <td>3 hr ago</td>
+                  <td><a href="vitals.html" class="btn btn-primary btn-sm">Record</a></td>
+                </tr>
+                <tr>
+                  <td><strong>David Wong</strong> (PAT-007)</td>
+                  <td>ICU – Bed 1</td>
+                  <td>Dr. Rajesh Sharma</td>
+                  <td>Shortness of breath</td>
+                  <td>4 hr ago</td>
+                  <td><a href="vitals.html" class="btn btn-primary btn-sm">Record</a></td>
+                </tr>
+                <tr>
+                  <td><strong>Ananya Rao</strong> (PAT-008)</td>
+                  <td>Ward B – Bed 4</td>
+                  <td>Dr. Suresh Iyer</td>
+                  <td>Post-op observation</td>
+                  <td>5 hr ago</td>
+                  <td><a href="vitals.html" class="btn btn-primary btn-sm">Record</a></td>
+                </tr>
+                <tr>
+                  <td><strong>Emily Chen</strong> (PAT-004)</td>
+                  <td>Ward A – Bed 6</td>
+                  <td>Dr. Rajesh Sharma</td>
+                  <td>Fever monitoring</td>
+                  <td>1 hr ago</td>
+                  <td><a href="vitals.html" class="btn btn-primary btn-sm">Record</a></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
