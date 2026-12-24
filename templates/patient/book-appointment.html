@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Book Appointment – Hospital Management System</title>
+  <link rel="stylesheet" href="../../static/css/main.css" />
+  <style>
+    .app-shell { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: var(--sidebar-width);
+      background: var(--sidebar-bg);
+      color: var(--sidebar-text);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 20;
+    }
+    .sidebar-brand {
+      height: var(--topbar-height);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 var(--space-lg);
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--sidebar-text-active);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .sidebar-nav { padding: var(--space-md); display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .sidebar-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      color: var(--sidebar-text);
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+    .sidebar-link:hover { background: var(--sidebar-hover); color: var(--sidebar-text-active); text-decoration: none; }
+    .sidebar-link.active { background: var(--sidebar-active); color: var(--sidebar-text-active); }
+    .sidebar-footer { padding: var(--space-md); border-top: 1px solid rgba(255, 255, 255, 0.08); }
+
+    .main-area { margin-left: var(--sidebar-width); flex: 1; min-width: 0; }
+    .topbar {
+      height: var(--topbar-height);
+      background: var(--color-surface);
+      border-bottom: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--space-lg);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .page-content { padding: var(--space-lg); max-width: 820px; width: 100%; }
+
+    @media (max-width: 960px) {
+      .sidebar { transform: translateX(-100%); }
+      .main-area { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar no-print">
+      <div class="sidebar-brand">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2v20M2 12h20" />
+        </svg>
+        <span>HMS Patient</span>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="dashboard.html" class="sidebar-link">Dashboard</a>
+        <a href="book-appointment.html" class="sidebar-link active">Book Appointment</a>
+        <a href="prescription.html" class="sidebar-link">Prescriptions</a>
+        <a href="labreports.html" class="sidebar-link">Lab Reports</a>
+        <a href="bills.html" class="sidebar-link">Bills & Payments</a>
+      </nav>
+      <div class="sidebar-footer">
+        <a href="../login.html" class="sidebar-link">Sign Out</a>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <header class="topbar no-print">
+        <h3 style="margin: 0;">Book Appointment</h3>
+        <a href="dashboard.html" class="btn btn-ghost btn-sm">← Back to Dashboard</a>
+      </header>
+
+      <main class="page-content">
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">Schedule a Consultation</h2>
+          </div>
+          <form method="POST" action="#">
+            <div class="card-body">
+              <div class="form-row">
+                <!-- <div class="form-group">
+                  <label class="form-label" for="dept">Department <span class="required">*</span></label>
+                  <select id="dept" name="department" class="form-select" required>
+                    <option value="">Select department</option>
+                    <option value="general">General Medicine</option>
+                    <option value="cardiology">Cardiology</option>
+                    <option value="orthopedics">Orthopedics</option>
+                    <option value="pediatrics">Pediatrics</option>
+                    <option value="dermatology">Dermatology</option>
+                  </select>
+                </div> -->
+                <!-- <div class="form-group">
+                  <label class="form-label" for="doctor">Doctor <span class="required">*</span></label>
+                  <select id="doctor" name="doctor" class="form-select" required>
+                    <option value="">Select doctor</option>
+                    <option value="mehta">Dr. Mehta (General Medicine)</option>
+                    <option value="desai">Dr. Desai (Cardiology)</option>
+                    <option value="shah">Dr. Shah (Orthopedics)</option>
+                    <option value="patel">Dr. Patel (Pediatrics)</option>
+                  </select>
+                </div> -->
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="appt-date">Preferred Date <span class="required">*</span></label>
+                  <input id="appt-date" name="date" type="date" class="form-control" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="appt-time">Preferred Time Slot <span class="required">*</span></label>
+                  <select id="appt-time" name="time" class="form-select" required>
+                    <option value="">Select slot</option>
+                    <option value="09:00">09:00 AM – 09:30 AM</option>
+                    <option value="10:30">10:30 AM – 11:00 AM</option>
+                    <option value="12:00">12:00 PM – 12:30 PM</option>
+                    <option value="14:00">02:00 PM – 02:30 PM</option>
+                    <option value="16:00">04:00 PM – 04:30 PM</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="visit-type">Visit Type</label>
+                <select id="visit-type" name="visit_type" class="form-select">
+                  <option value="in-person">In-Person Consultation</option>
+                  <option value="follow-up">Follow-Up Visit</option>
+                  <option value="teleconsult">Video Consultation</option>
+                </select>
+              </div>
+
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" for="reason">Symptoms / Reason for Visit</label>
+                <textarea id="reason" name="reason" class="form-textarea" placeholder="Briefly describe your symptoms or concern..."></textarea>
+                <div class="form-hint">Consultation fee is payable at the hospital desk or via the Bills section.</div>
+              </div>
+            </div>
+            <div class="card-footer flex-between">
+              <a href="dashboard.html" class="btn btn-ghost">Cancel</a>
+              <button type="submit" class="btn btn-primary btn-lg">Confirm Appointment</button>
+            </div>
+          </form>
+        </section>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

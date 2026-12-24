@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bills & Payments – Hospital Management System</title>
+  <link rel="stylesheet" href="../../static/css/main.css" />
+  <style>
+    .app-shell { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: var(--sidebar-width);
+      background: var(--sidebar-bg);
+      color: var(--sidebar-text);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 20;
+    }
+    .sidebar-brand {
+      height: var(--topbar-height);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 var(--space-lg);
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--sidebar-text-active);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .sidebar-nav { padding: var(--space-md); display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .sidebar-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      color: var(--sidebar-text);
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+    .sidebar-link:hover { background: var(--sidebar-hover); color: var(--sidebar-text-active); text-decoration: none; }
+    .sidebar-link.active { background: var(--sidebar-active); color: var(--sidebar-text-active); }
+    .sidebar-footer { padding: var(--space-md); border-top: 1px solid rgba(255, 255, 255, 0.08); }
+
+    .main-area { margin-left: var(--sidebar-width); flex: 1; min-width: 0; }
+    .topbar {
+      height: var(--topbar-height);
+      background: var(--color-surface);
+      border-bottom: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--space-lg);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .page-content { padding: var(--space-lg); max-width: 1100px; width: 100%; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+    .stat-card { padding: var(--space-lg); display: flex; flex-direction: column; gap: 6px; }
+    .stat-label { font-size: 0.82rem; font-weight: 500; color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .stat-value { font-size: 1.75rem; font-weight: 700; color: var(--color-text); }
+
+    @media (max-width: 960px) {
+      .sidebar { transform: translateX(-100%); }
+      .main-area { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar no-print">
+      <div class="sidebar-brand">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2v20M2 12h20" />
+        </svg>
+        <span>HMS Patient</span>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="dashboard.html" class="sidebar-link">Dashboard</a>
+        <a href="book-appointment.html" class="sidebar-link">Book Appointment</a>
+        <a href="prescription.html" class="sidebar-link">Prescriptions</a>
+        <a href="labreports.html" class="sidebar-link">Lab Reports</a>
+        <a href="bills.html" class="sidebar-link active">Bills & Payments</a>
+      </nav>
+      <div class="sidebar-footer">
+        <a href="../login.html" class="sidebar-link">Sign Out</a>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <header class="topbar no-print">
+        <h3 style="margin: 0;">Bills & Payments</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="window.print()">Print Summary</button>
+      </header>
+
+      <main class="page-content">
+        <section class="stats-grid">
+          <div class="card stat-card">
+            <span class="stat-label">Total Billed</span>
+            <span class="stat-value">₹4,250</span>
+          </div>
+          <div class="card stat-card">
+            <span class="stat-label">Total Paid</span>
+            <span class="stat-value" style="color: var(--color-success);">₹2,800</span>
+          </div>
+          <div class="card stat-card">
+            <span class="stat-label">Outstanding Due</span>
+            <span class="stat-value" style="color: var(--color-danger);">₹1,450</span>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">Invoice History</h2>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Invoice #</th>
+                  <th>Description</th>
+                  <th>Date</th>
+                  <th class="text-right">Amount</th>
+                  <th>Status</th>
+                  <th class="text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="font-family: var(--font-mono); font-size: 0.82rem;">INV-3091</td>
+                  <td>Consultation & CBC Lab Test</td>
+                  <td class="text-muted">24 Dec 2026</td>
+                  <td class="text-right"><strong>₹1,450.00</strong></td>
+                  <td><span class="badge badge-danger">Unpaid</span></td>
+                  <td class="text-right"><a href="#" class="btn btn-primary btn-sm">Pay Now</a></td>
+                </tr>
+                <tr>
+                  <td style="font-family: var(--font-mono); font-size: 0.82rem;">INV-2940</td>
+                  <td>Pharmacy – Prescription #0984</td>
+                  <td class="text-muted">12 Nov 2026</td>
+                  <td class="text-right"><strong>₹800.00</strong></td>
+                  <td><span class="badge badge-success">Paid</span></td>
+                  <td class="text-right"><a href="#" class="btn btn-outline btn-sm">Receipt</a></td>
+                </tr>
+                <tr>
+                  <td style="font-family: var(--font-mono); font-size: 0.82rem;">INV-2885</td>
+                  <td>Cardiology Consultation</td>
+                  <td class="text-muted">10 Nov 2026</td>
+                  <td class="text-right"><strong>₹2,000.00</strong></td>
+                  <td><span class="badge badge-success">Paid</span></td>
+                  <td class="text-right"><a href="#" class="btn btn-outline btn-sm">Receipt</a></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

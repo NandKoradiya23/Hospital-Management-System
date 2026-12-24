@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pharmacist Dashboard – Hospital Management System</title>
+  <link rel="stylesheet" href="../../static/css/main.css" />
+  <style>
+    .app-shell { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: var(--sidebar-width);
+      background: var(--sidebar-bg);
+      color: var(--sidebar-text);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 20;
+    }
+    .sidebar-brand {
+      height: var(--topbar-height);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 var(--space-lg);
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--sidebar-text-active);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .sidebar-nav { padding: var(--space-md); display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .sidebar-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      color: var(--sidebar-text);
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .sidebar-link:hover { background: var(--sidebar-hover); color: var(--sidebar-text-active); text-decoration: none; }
+    .sidebar-link.active { background: var(--sidebar-active); color: var(--sidebar-text-active); }
+    .sidebar-footer { padding: var(--space-md); border-top: 1px solid rgba(255, 255, 255, 0.08); }
+
+    .main-area {
+      margin-left: var(--sidebar-width);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .topbar {
+      height: var(--topbar-height);
+      background: var(--color-surface);
+      border-bottom: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--space-lg);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .page-content { padding: var(--space-lg); max-width: 1280px; width: 100%; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+    .stat-card { padding: var(--space-lg); display: flex; flex-direction: column; gap: 6px; }
+    .stat-label { font-size: 0.82rem; font-weight: 500; color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .stat-value { font-size: 1.75rem; font-weight: 700; color: var(--color-text); }
+    .stat-meta { font-size: 0.8rem; color: var(--color-text-muted); }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: var(--space-lg);
+    }
+    @media (max-width: 960px) {
+      .dashboard-grid { grid-template-columns: 1fr; }
+      .sidebar { transform: translateX(-100%); }
+      .main-area { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar no-print">
+      <div class="sidebar-brand">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2v20M2 12h20" />
+        </svg>
+        <span>HMS Pharmacy</span>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="dashboard.html" class="sidebar-link active">Dashboard</a>
+        <a href="prescription.html" class="sidebar-link">Prescriptions</a>
+        <a href="medicines.html" class="sidebar-link">Medicines Inventory</a>
+      </nav>
+      <div class="sidebar-footer">
+        <a href="../login.html" class="sidebar-link">Sign Out</a>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <header class="topbar no-print">
+        <h3 style="margin: 0;">Pharmacist Dashboard</h3>
+        <div class="flex gap-sm" style="align-items: center;">
+          <span class="text-muted" style="font-size: 0.85rem;">Pharmacist</span>
+          <span class="badge badge-info">Pharmacy</span>
+        </div>
+      </header>
+
+      <main class="page-content">
+        <!-- Summary KPI Cards -->
+        <section class="stats-grid">
+          <div class="card stat-card">
+            <span class="stat-label">Pending Prescriptions</span>
+            <span class="stat-value">12</span>
+            <span class="stat-meta">Awaiting dispensing</span>
+          </div>
+          <div class="card stat-card">
+            <span class="stat-label">Dispensed Today</span>
+            <span class="stat-value">34</span>
+            <span class="stat-meta">Completed orders</span>
+          </div>
+          <div class="card stat-card">
+            <span class="stat-label">Total Medicines</span>
+            <span class="stat-value">248</span>
+            <span class="stat-meta">Active catalog SKUs</span>
+          </div>
+          <div class="card stat-card">
+            <span class="stat-label">Low Stock Alerts</span>
+            <span class="stat-value" style="color: var(--color-danger);">5</span>
+            <span class="stat-meta">Below reorder level</span>
+          </div>
+        </section>
+
+        <!-- Main Content Grid -->
+        <div class="dashboard-grid">
+          <!-- Recent Prescriptions -->
+          <section class="card">
+            <div class="card-header">
+              <h2 class="card-title">Recent Prescriptions</h2>
+              <a href="prescription.html" class="btn btn-outline btn-sm">View All</a>
+            </div>
+            <div class="table-wrap">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Rx ID</th>
+                    <th>Patient</th>
+                    <th>Doctor</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th class="text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>#1042</strong></td>
+                    <td>Aarav Patel</td>
+                    <td>Dr. Mehta</td>
+                    <td class="text-muted">24 Dec 2026</td>
+                    <td><span class="badge badge-warning">Pending</span></td>
+                    <td class="text-right"><a href="prescription.html" class="btn btn-primary btn-sm">Open</a></td>
+                  </tr>
+                  <tr>
+                    <td><strong>#1041</strong></td>
+                    <td>Priya Sharma</td>
+                    <td>Dr. Desai</td>
+                    <td class="text-muted">24 Dec 2026</td>
+                    <td><span class="badge badge-warning">Pending</span></td>
+                    <td class="text-right"><a href="prescription.html" class="btn btn-primary btn-sm">Open</a></td>
+                  </tr>
+                  <tr>
+                    <td><strong>#1040</strong></td>
+                    <td>Rohan Joshi</td>
+                    <td>Dr. Shah</td>
+                    <td class="text-muted">23 Dec 2026</td>
+                    <td><span class="badge badge-success">Dispensed</span></td>
+                    <td class="text-right"><a href="prescription.html" class="btn btn-outline btn-sm">View</a></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Low Stock Alerts -->
+          <section class="card">
+            <div class="card-header">
+              <h2 class="card-title">Low Stock Alerts</h2>
+              <a href="medicines.html" class="btn btn-ghost btn-sm">Manage Stock</a>
+            </div>
+            <div class="table-wrap">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Medicine</th>
+                    <th class="text-right">Stock</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>
+                      <div style="font-weight: 500;">Amoxicillin 500mg</div>
+                      <div class="text-muted" style="font-size: 0.78rem;">Antibiotic</div>
+                    </td>
+                    <td class="text-right"><strong>0</strong></td>
+                    <td><span class="badge badge-danger">Out of Stock</span></td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div style="font-weight: 500;">Ibuprofen 400mg</div>
+                      <div class="text-muted" style="font-size: 0.78rem;">Analgesic</div>
+                    </td>
+                    <td class="text-right"><strong>8</strong></td>
+                    <td><span class="badge badge-warning">Low Stock</span></td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div style="font-weight: 500;">Metformin 500mg</div>
+                      <div class="text-muted" style="font-size: 0.78rem;">Diabetes</div>
+                    </td>
+                    <td class="text-right"><strong>12</strong></td>
+                    <td><span class="badge badge-warning">Low Stock</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

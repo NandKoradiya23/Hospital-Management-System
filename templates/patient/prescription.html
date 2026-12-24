@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Prescriptions – Hospital Management System</title>
+  <link rel="stylesheet" href="../../static/css/main.css" />
+  <style>
+    .app-shell { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: var(--sidebar-width);
+      background: var(--sidebar-bg);
+      color: var(--sidebar-text);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 20;
+    }
+    .sidebar-brand {
+      height: var(--topbar-height);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 var(--space-lg);
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--sidebar-text-active);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .sidebar-nav { padding: var(--space-md); display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .sidebar-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      color: var(--sidebar-text);
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+    .sidebar-link:hover { background: var(--sidebar-hover); color: var(--sidebar-text-active); text-decoration: none; }
+    .sidebar-link.active { background: var(--sidebar-active); color: var(--sidebar-text-active); }
+    .sidebar-footer { padding: var(--space-md); border-top: 1px solid rgba(255, 255, 255, 0.08); }
+
+    .main-area { margin-left: var(--sidebar-width); flex: 1; min-width: 0; }
+    .topbar {
+      height: var(--topbar-height);
+      background: var(--color-surface);
+      border-bottom: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--space-lg);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .page-content { padding: var(--space-lg); max-width: 1000px; width: 100%; }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: var(--space-md);
+    }
+    .meta-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--color-text-muted); margin-bottom: 2px; }
+    .meta-value { font-weight: 600; color: var(--color-text); }
+
+    @media (max-width: 960px) {
+      .sidebar { transform: translateX(-100%); }
+      .main-area { margin-left: 0; }
+    }
+    @media print {
+      .main-area { margin-left: 0; }
+      .page-content { padding: 0; max-width: 100%; }
+      .card { box-shadow: none; border-color: var(--color-border-strong); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar no-print">
+      <div class="sidebar-brand">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2v20M2 12h20" />
+        </svg>
+        <span>HMS Patient</span>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="dashboard.html" class="sidebar-link">Dashboard</a>
+        <a href="book-appointment.html" class="sidebar-link">Book Appointment</a>
+        <a href="prescription.html" class="sidebar-link active">Prescriptions</a>
+        <a href="labreports.html" class="sidebar-link">Lab Reports</a>
+        <a href="bills.html" class="sidebar-link">Bills & Payments</a>
+      </nav>
+      <div class="sidebar-footer">
+        <a href="../login.html" class="sidebar-link">Sign Out</a>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <header class="topbar no-print">
+        <h3 style="margin: 0;">My Prescriptions</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="window.print()">Print</button>
+      </header>
+
+      <main class="page-content">
+        <section class="card mb-md">
+          <div class="card-header">
+            <h2 class="card-title">Prescription #1042</h2>
+            <span class="badge badge-success">Active</span>
+          </div>
+          <div class="card-body">
+            <div class="meta-grid">
+              <div>
+                <div class="meta-label">Prescribing Doctor</div>
+                <div class="meta-value">Dr. Mehta</div>
+                <div class="text-muted" style="font-size: 0.82rem;">General Medicine</div>
+              </div>
+              <div>
+                <div class="meta-label">Date Issued</div>
+                <div class="meta-value">24 Dec 2026</div>
+              </div>
+              <div>
+                <div class="meta-label">Diagnosis</div>
+                <div class="meta-value">Acute Viral Fever</div>
+              </div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Medicine</th>
+                  <th>Dosage</th>
+                  <th>Frequency</th>
+                  <th>Duration</th>
+                  <th>Instructions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Paracetamol 500mg</strong></td>
+                  <td>1 tablet</td>
+                  <td>3x daily</td>
+                  <td>5 days</td>
+                  <td class="text-muted">After meals</td>
+                </tr>
+                <tr>
+                  <td><strong>Ibuprofen 400mg</strong></td>
+                  <td>1 tablet</td>
+                  <td>2x daily</td>
+                  <td>3 days</td>
+                  <td class="text-muted">If fever persists</td>
+                </tr>
+                <tr>
+                  <td><strong>Amoxicillin 500mg</strong></td>
+                  <td>1 capsule</td>
+                  <td>2x daily</td>
+                  <td>5 days</td>
+                  <td class="text-muted">Complete full course</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">Past Prescriptions</h2>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Rx ID</th>
+                  <th>Doctor</th>
+                  <th>Diagnosis</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>#0984</strong></td>
+                  <td>Dr. Desai</td>
+                  <td>Routine Checkup</td>
+                  <td class="text-muted">12 Nov 2026</td>
+                  <td><span class="badge badge-muted">Completed</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+</body>
+</html>
